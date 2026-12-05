@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 6 224 178">
+  <path class="sky" d="M110.5 172A92 92 0 1 1 225.5 172Z"/>
+  <path class="sea" d="M80.5 128H255.5A92 92 0 0 1 225.5 172H110.5A92 92 0 0 1 80.5 128Z"/>
+  <path class="wave" fill="none" stroke-width="2" stroke-linecap="round" d="M206 146H232M214 160H230"/>
+  <path class="stone" d="M78 82H150V106L174 108L201 172H110.5A92 92 0 0 1 78 82Z"/>
+  <path class="ink" fill="none" stroke-width="1.5" stroke-linecap="round" d="M79 82H150M78 106H150M150 106L170 171M174 108L200.5 171"/>
+  <path class="water" fill="none" stroke-width="3" stroke-linecap="round" d="M60 172H276M120 180H216"/>
+  <g class="ink" stroke-width="1.5" stroke-linejoin="round">
+    <path class="stone" d="M128 109H172Q168 124 154 133Q150 136 146 133Q132 124 128 109Z"/>
+    <rect class="stone" x="128" y="58" width="44" height="46"/>
+    <rect class="stone" x="125" y="102" width="50" height="7" rx="3.5"/>
+    <path class="stone" d="M128 58A22 22 0 0 1 172 58Z"/>
+    <rect class="stone" x="124" y="54" width="52" height="7" rx="3.5"/>
+    <circle class="stone" cx="150" cy="32" r="3.5"/>
+  </g>
+  <rect class="slit" x="147.5" y="68" width="5" height="24" rx="2.5"/>
+</svg>

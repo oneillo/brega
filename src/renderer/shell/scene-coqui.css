@@ -1,0 +1,14 @@
+/* The coquí: Puerto Rico's little tree frog, seen from the side, sitting on
+   a leaf with its round toe pads, in the round of sky. Kin to Corillo's
+   coquí. */
+.detail-scene[data-scene="coqui"] .sky { fill: var(--accent-tint); }
+.detail-scene[data-scene="coqui"] .ground,
+.detail-scene[data-scene="coqui"] .leaf { fill: var(--agent-mint); }
+.detail-scene[data-scene="coqui"] .water { stroke: var(--agent-mint); }
+.detail-scene[data-scene="coqui"] .frog { fill: var(--agent-ochre); }
+.detail-scene[data-scene="coqui"] .ink { stroke: var(--accent); }
+.detail-scene[data-scene="coqui"] .pupil { fill: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  .detail-scene[data-scene="coqui"] .frog { fill: var(--agent-peach); }
+  .detail-scene[data-scene="coqui"] .pupil { fill: var(--chrome); }
+}

@@ -1,0 +1,38 @@
+#!/bin/zsh
+# The tasks command, for working in this repo and for the tests: it runs the
+# command line from src/ (src/cli/main.ts) on Node 24 or newer and passes on
+# its exit code: 0 worked, 1 no hand-off is due, 2 something went wrong.
+# It finds its own folder through links, so it also works linked elsewhere.
+#
+# Node is looked for in Homebrew's two places for node@24 (Apple silicon,
+# then Intel), then as `node` on the PATH, whose version must be 24 or more
+# (Batch 14, S-4). Homebrew's node@24 is 24 by its name, so it isn't asked.
+#
+# The installed command is another one: the app carries its own launcher
+# (made from build/launcher.zsh), which runs the bundled command line on the
+# app's own runtime, so it needs no Node. Setup links that one into ~/.local/bin.
+emulate -L zsh
+here=${0:A:h}
+
+places=(/opt/homebrew/opt/node@24/bin/node /usr/local/opt/node@24/bin/node)
+
+# Node itself exits 1 when it can't load its starting file, and 1 means "no
+# hand-off is due". So a broken install is caught here and exits 2.
+entry=$here/../src/cli/main.ts
+
+runtime=
+for place in $places; do
+  [[ -x $place ]] && { runtime=$place; break }
+done
+if [[ -z $runtime ]]; then
+  found=$(whence -p node)
+  if [[ -n $found && -x $found ]]; then
+    version=$($found --version 2>/dev/null)
+    major=${${version#v}%%.*}
+    [[ $major == <-> ]] && (( major >= 24 )) && runtime=$found
+  fi
+fi
+
+[[ -n $runtime ]] || { print -u2 "This command needs Node 24 or newer, and found none (looked in ${(j:, :)places}, and for node on the PATH)."; exit 2 }
+[[ -f $entry && -r $entry ]] || { print -u2 "This command's own files are missing or can't be read (${entry:a}). Install it again."; exit 2 }
+exec $runtime $entry "$@"

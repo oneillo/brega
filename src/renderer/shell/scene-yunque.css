@@ -1,0 +1,16 @@
+/* El Yunque: the rainforest's peaks with a cloud on them, and a waterfall
+   down the slope into a pool, in the round of sky. At night the falls take
+   the accent, so the water stays light against the dark forest. */
+.detail-scene[data-scene="yunque"] .sky,
+.detail-scene[data-scene="yunque"] .cloud { fill: var(--accent-tint); }
+.detail-scene[data-scene="yunque"] .hill { fill: var(--agent-mint); }
+.detail-scene[data-scene="yunque"] .fall,
+.detail-scene[data-scene="yunque"] .pool { fill: var(--agent-sky); }
+.detail-scene[data-scene="yunque"] .water { stroke: var(--agent-sky); }
+.detail-scene[data-scene="yunque"] .streak,
+.detail-scene[data-scene="yunque"] .foam { stroke: var(--accent-tint); }
+.detail-scene[data-scene="yunque"] .ink { stroke: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  .detail-scene[data-scene="yunque"] .fall { fill: var(--accent); }
+  .detail-scene[data-scene="yunque"] .streak { stroke: var(--agent-sky); }
+}

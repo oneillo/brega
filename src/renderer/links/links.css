@@ -1,0 +1,74 @@
+/* Links in the open task's notes, and the buttons that open what the task is
+   about (src/renderer/links/). In the shell's tokens and button family.
+   Where a link goes is always shown whole, in the order its characters are
+   kept: each address or path is set apart from the text around it, and
+   drawn left to right whatever it holds, so no mark around it or in it can
+   turn it round. */
+
+/* The buttons, under the title: each with where it goes beside it
+   when every one fits on its line, else under every one (index.ts, lineUp),
+   so they never differ. A long name ends in "…" on the button; where it
+   goes always shows whole, wrapping where it must. */
+.open-links { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.open-links:empty { display: none; }
+.open-link { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+#detail-fields .open-button { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.open-where {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate-override;
+  direction: ltr;
+  user-select: text;
+}
+.open-links.under .open-where { flex-basis: 100%; }
+/* In their place, while a run nobody watched has the links off (F12): one
+   plain line, as the note under Who. */
+#detail-fields .open-off { margin: 0; color: var(--ink-soft); font: 12px/16px var(--ui); }
+
+/* The notes, read, with their links: the same box as when the person types in it,
+   so nothing moves when they click to edit. */
+#detail-fields .edit-notes-read {
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--ink);
+  font: 13px/20px var(--ui);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  cursor: text;
+  user-select: text;
+}
+#detail-fields .edit-notes-read:hover { border-color: var(--accent); }
+.note-link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate-override;
+  direction: ltr;
+  border-radius: 4px;
+  /* Its words fill their 20-pixel line, so a link on two lines leaves no gap
+     between them where a click would go to the box instead. */
+  padding: 2px 0;
+}
+.note-link:hover { text-decoration-thickness: 2px; }
+
+/* A file named alone on its line that isn't there (index.ts; Batch 25,
+   F-16): still drawn as a link, but muted, a dotted line under it, with
+   "not found" beside it, and nothing happens on a click but the box. */
+.note-gone {
+  color: var(--ink-soft);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate-override;
+  direction: ltr;
+  cursor: text;
+}
+.note-gone-why { margin-left: 8px; color: var(--ink-soft); font-size: 12px; user-select: none; }

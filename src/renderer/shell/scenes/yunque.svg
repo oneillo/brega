@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 6 224 178">
+  <path class="sky" d="M110.5 172A92 92 0 1 1 225.5 172Z"/>
+  <g class="ink" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <path class="hill" d="M92 150L118 104Q124 96 130 92L144 60Q150 50 156 58L170 80L186 66Q192 61 198 67L244 150Z"/>
+    <path class="cloud" d="M190 62A8 8 0 0 1 196 50A12 12 0 0 1 218 48A9 9 0 0 1 230 62Z"/>
+  </g>
+  <path class="fall" d="M171 90Q176 87 181 90L189 150H163Z"/>
+  <path class="ink" fill="none" stroke-width="1.5" stroke-linecap="round" d="M171 90L163.2 147M181 90L188.8 147"/>
+  <path class="streak" fill="none" stroke-width="2" stroke-linecap="round" d="M173 102L171 136M179 106L181 130"/>
+  <path class="pool" d="M88.2 146H247.8A92 92 0 0 1 225.5 172H110.5A92 92 0 0 1 88.2 146Z"/>
+  <path class="foam" fill="none" stroke-width="2" stroke-linecap="round" d="M162 154H190M206 160H226"/>
+  <path class="water" fill="none" stroke-width="3" stroke-linecap="round" d="M60 172H276M120 180H216"/>
+</svg>

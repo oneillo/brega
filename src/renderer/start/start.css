@@ -1,0 +1,104 @@
+/* The top of the open task (#detail-start): the row of actions, then where
+   the task stands. In the shell's tokens and its button family
+   (src/renderer/shell/style.css), on the scales named there: 28-pixel
+   controls with 6-pixel corners, the Mac's own font, sentence case. */
+
+/* The row first, then each line under it, 12 apart; the title 16 below. */
+#detail-start { display: flex; flex-direction: column; gap: 12px; }
+#detail-start:not(:empty) { margin-bottom: 16px; }
+#detail-start p { margin: 0; }
+
+/* Every action on the task, in one row. Mark done and Drop are one group
+   that takes the rest of the row, Drop at its far end, apart from Mark done;
+   in a narrow pane the group goes to a second line whole (F-27). The keys
+   can wait on the row itself, after the button they were on goes (Batch 10,
+   F-4): the window's focus ring round the row then says so (Batch 11, G-5). */
+.task-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.task-actions-end { display: flex; flex: 1 0 auto; align-items: center; gap: 8px; }
+.task-actions .edit-drop { margin-left: auto; }
+
+/* Start with agent: one button in two joined parts, as Corillo joins its
+   find steps. The main part names the agent; the chevron part has the Mac's
+   own list laid over it, unseen, so a click opens the list. */
+.start-split { display: inline-flex; flex: none; max-width: 100%; }
+.start-split .start-button { min-width: 0; overflow: hidden; text-overflow: ellipsis; border-radius: 6px 0 0 6px; }
+.start-pick {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--accent);
+  border-left-color: var(--accent-line);
+  border-radius: 0 6px 6px 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.start-pick:hover:not(:has(.start-pick-list:disabled)) { border-color: var(--accent-strong); border-left-color: var(--accent-line); background: var(--accent-strong); }
+.start-pick:active:not(:has(.start-pick-list:disabled)) { background: var(--accent-ink); }
+/* The ring only when the keys came by keyboard: after a pick with the pointer it doesn't stay (G-19).
+   On Start's two parts the ring is drawn inside each, in the words' colour:
+   the window's ring, in the accent just outside, would be the button's own
+   colour and run into the part beside it (Batch 25, F-18). */
+.start-split .start-button:focus-visible, .start-pick:has(.start-pick-list:focus-visible) { outline: 2px solid var(--on-accent); outline-offset: -3px; }
+/* Drawn as nothing (appearance: none) under its opacity, so its type is the scale's too; the list that opens is still the Mac's. */
+.start-pick-list { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; font: 13px/16px var(--ui); }
+/* While a start is on its way: both parts quiet, as Corillo's primary button when it can't be used. */
+.start-split .start-button:disabled, .start-pick:has(.start-pick-list:disabled) { border-color: var(--chrome-line); background: var(--panel); color: var(--muted); }
+
+/* Where it stands, with a dot, as on the rows: an agent working on it, one
+   handed it for later (an outline: not started yet), or waiting for the person's OK.
+   Calm, in the accent, never drawn like something that went wrong (F-17). */
+.start-running { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 4px; }
+.start-dot { flex: none; align-self: center; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.start-handoff .start-dot { background: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.start-status { color: var(--accent-ink); font: 600 13px/16px var(--ui); }
+.start-why { color: var(--ink-soft); font: 12px/16px var(--ui); }
+
+/* Done or dropped and when, or a session still open: quiet. */
+.start-note { color: var(--ink-soft); font: 12px/16px var(--ui); }
+
+/* Handed back, with the agent's reason: calm, in the accent's tint. Its
+   last session stopped before it was done, or never got going, a Start
+   that just failed, and one greyed because its agent isn't on this Mac:
+   warm. One look for each, a box with 8 and 12 inside. */
+.start-back, .start-stopped, .start-failed, .start-off {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 6px;
+  background: var(--accent-tint);
+  color: var(--ink);
+  font: 12px/16px var(--ui);
+}
+.start-stopped, .start-failed, .start-off { border-color: var(--warn-line); background: var(--warn-tint); color: var(--warning-ink); }
+/* With Increase contrast, the calm box's edge in the accent: 4.5:1 or more on the pane, as the warm one's (style.css; Batch 15, item 2). */
+@media (prefers-contrast: more) { .start-back { border-color: var(--accent); } }
+.start-back-line, .start-stopped-line, .start-said, .start-off-why { font-weight: 600; }
+.start-said { overflow-wrap: anywhere; }
+/* Where to get what Start needs (Batch 14): an address to copy, never cut off. */
+.start-off-why { overflow-wrap: anywhere; user-select: text; }
+/* What this Mac lacks for Start is a fact about the Mac, not something that
+   went wrong: a quiet line, as Done's is, with no box (Batch 25, F-7). */
+.start-off.start-off-tools { padding: 0; border: none; border-radius: 0; background: none; color: var(--ink-soft); }
+.start-off-tools .start-off-why { font-weight: 400; }
+/* The agent's own words, set apart as on the trail (.trail-said), in its colour. */
+#detail-start .start-last {
+  margin: 0;
+  padding: 4px 8px;
+  border-left: 3px solid var(--agent-bar, var(--accent));
+  border-radius: 0 4px 4px 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 13px/20px var(--ui);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* A run nobody watched changed the task: read it before Start. */
+.start-changed { color: var(--warning-ink); font: 12px/16px var(--ui); }

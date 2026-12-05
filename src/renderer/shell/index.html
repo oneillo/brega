@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<title></title>
+</head>
+<body>
+<!-- The frame. Who fills each part is in src/renderer/shell/app.ts. -->
+<header id="top">
+  <nav id="tabs" role="tablist" aria-label="Lists"></nav>
+  <div id="tools"></div>
+</header>
+<div id="body">
+  <main id="view"></main>
+  <aside id="detail" hidden>
+    <div id="detail-start"></div>
+    <div id="detail-fields"></div>
+    <div id="detail-facts"></div>
+    <div id="detail-trail"></div>
+    <div id="detail-reminder"></div>
+    <div id="detail-decision"></div>
+  </aside>
+  <div id="detail-none"></div>
+  <!-- Between the list and the details on screen (style.css), but last here, so Tab goes from the list to the details in one press and reaches the divider after them (review of Batch 13). -->
+  <div id="divider" role="separator" aria-orientation="vertical" aria-label="Width of the list" title="Drag, or press Left Arrow or Right Arrow, to make the list narrower or wider. Double-click to put it back." tabindex="0"></div>
+</div>
+<div id="notice" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

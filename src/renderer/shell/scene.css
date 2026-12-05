@@ -1,0 +1,31 @@
+/* The scene in the empty pane (scene.ts, Batch 12, item 1): its layout
+   only, the same for every scene. Each scene's colours are in its own
+   scene-<id>.css (Batch 16). The pane is a
+   column, and the pane's words and the scene sit in its middle together,
+   both ways, the scene 24 under the words, so the two read as one and
+   follow the pane as the window is resized and the divider dragged (Batch
+   16, the owner's words: "vertically and horizontally centered, moving with that
+   pane as its resized"). It is little on purpose: at most 180 pixels high
+   and a third of the pane's height, so a very wide or tall window doesn't
+   blow it up. In a pane too low to hold it and the words without crowding
+   (360 or less inside its padding, as in the lowest windows), it is hidden,
+   and the words keep the middle alone.
+   On the first run the pane's words are hidden (lists.css) and take no
+   room: the scene alone is in the middle of the pane. */
+#detail-none { display: flex; flex-direction: column; align-items: center; justify-content: center; container-type: size; }
+.detail-scene {
+  display: flex;
+  max-width: 100%;
+  margin-top: 24px;
+  pointer-events: none;
+  user-select: none;
+}
+.detail-scene svg { display: block; width: auto; height: min(180px, 33cqh); max-width: 100%; }
+@container (max-height: 360px) {
+  .detail-scene { display: none; }
+}
+#view[data-first-run] ~ #detail-none > .detail-none-words { display: none; }
+#view[data-first-run] ~ #detail-none > .detail-scene {
+  visibility: visible;
+  margin-top: 0;
+}

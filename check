@@ -1,0 +1,46 @@
+#!/bin/zsh
+# Runs every check for this project. It must pass before any batch is delivered:
+# the types, then every test (Node's own test runner, on Node's own TypeScript support).
+emulate -L zsh
+cd "${0:A:h}" || exit 1
+export PATH=/opt/homebrew/opt/node@24/bin:$PATH
+# Node 24 or newer, as bin/tasks asks. An older one fails later, at the tests,
+# with an error about .ts files that doesn't say why.
+version=$(node --version 2>/dev/null)
+major=${${version#v}%%.*}
+[[ $major == <-> ]] && (( major >= 24 )) || { print -u2 "./check needs Node 24 or newer as node on the PATH, and found ${version:-none}."; exit 1 }
+[[ -d node_modules ]] || npm ci --silent || exit 1
+# The packages in node_modules against the ones package-lock.json names, by
+# path and version (packages for other Macs or systems, which npm skips, aside).
+# Only a warning: running npm ci here would reach the network mid-run.
+node -e '
+  const { readFileSync } = require("node:fs");
+  let want, have;
+  try {
+    want = JSON.parse(readFileSync("package-lock.json", "utf8")).packages ?? {};
+    have = JSON.parse(readFileSync("node_modules/.package-lock.json", "utf8")).packages ?? {};
+  } catch {
+    process.exit(0);
+  }
+  const differ = (path) => (have[path] ? have[path].version !== want[path].version : !want[path].optional);
+  const off = Object.keys(want).some((path) => path !== "" && differ(path)) || Object.keys(have).some((path) => !want[path]);
+  process.exit(off ? 1 : 0);
+' || print -u2 "Warning: node_modules doesn't match package-lock.json. Run npm ci, then ./check again."
+# Electron fetches its own app the first time it is asked for, not at npm ci.
+# Ask once here, so the test files, four at a time, don't all fetch it at once.
+node -e 'require("electron")' >/dev/null || exit 1
+# Throwaway folders that a killed test run left behind.
+find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'tasks-test-*' -mmin +60 -exec rm -rf {} + 2>/dev/null
+# And what macOS kept for test copies of the app, if a stopped file left it.
+node tests/helpers/leftovers.ts "$HOME/Library"
+echo "Types..."
+node_modules/.bin/tsc -p . || exit 1
+echo "Build..."
+node scripts/build.mjs || exit 1
+echo "Tests..."
+# Four test files at a time: each window test runs its own hidden app, and nine at
+# once ran this Mac short of memory and made timing tests flaky (Batch 5).
+# time-limit.ts gives each file a time limit: one that runs past it is stopped,
+# with every program still running below it, and fails with a line naming it
+# (Batch 30). Window test files also import it, so they have it when run alone.
+node --test --import ./tests/helpers/time-limit.ts --test-concurrency=4 "tests/**/*.test.ts"

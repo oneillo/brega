@@ -1,0 +1,14 @@
+/* A yola, a small fishing boat, pulled up on the sand with its oar, in the
+   garita's round of sky (Batch 16, item 3). Five colours: the sky and sea as
+   the garita's, the sand in its stone's ochre, a rose hull, and the accent's
+   lines. At night the sand takes the peach, as the garita's stone does. */
+.detail-scene[data-scene="yola"] .sky { fill: var(--accent-tint); }
+.detail-scene[data-scene="yola"] .wave { stroke: var(--accent-tint); }
+.detail-scene[data-scene="yola"] .sea { fill: var(--agent-sky); }
+.detail-scene[data-scene="yola"] .water { stroke: var(--agent-sky); }
+.detail-scene[data-scene="yola"] .sand { fill: var(--agent-ochre); }
+.detail-scene[data-scene="yola"] .hull { fill: var(--agent-rose); }
+.detail-scene[data-scene="yola"] .ink { stroke: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  .detail-scene[data-scene="yola"] .sand { fill: var(--agent-peach); }
+}

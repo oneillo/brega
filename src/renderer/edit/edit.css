@@ -1,0 +1,242 @@
+/* Editing: quick add and search (#tools), the open task's parts
+   (#detail-fields), and the marks while dragging. In the shell's tokens and
+   its button family (src/renderer/shell/style.css), Corillo's look, on the
+   scales named there: 28-pixel fields with 6-pixel corners and the controls'
+   edge, the Mac's own font, sentence case. Only what floats casts a shadow. */
+
+/* Text fields and lists to pick from: one look. While one has the keys, the
+   window's one focus ring (style.css), as the buttons have: 2 pixels of the
+   accent around it, clear on any surface, and over a day it can't read too
+   (Batch 11, G-3). */
+#tools input, #detail-fields input:not([type="checkbox"]), #detail-fields textarea, #detail-fields select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--ink);
+  font: 13px/16px var(--ui);
+}
+/* A list to pick from draws its own arrow, as Corillo's do: the Mac's sits
+   against the right edge and pushes the words further in than a box's. The
+   words start where a box's start, the arrow is as far in from the right,
+   and the list that opens is still the Mac's. */
+#detail-fields select {
+  padding: 0 24px 0 8px;
+  appearance: none;
+  background: var(--page) var(--select-arrow) no-repeat right 9px center / 7px 4px;
+  /* A long name ("Trainer, from its words") ends in "…", never cut mid-letter. */
+  text-overflow: ellipsis;
+}
+#tools [hidden], #detail-fields [hidden] { display: none !important; }
+
+/* Quick add and search -------------------------------------------------------- */
+
+/* 24 high in the top bar, their middle level with the tab names (style.css, #top). */
+#tools input { height: 24px; }
+.quick-add { flex: 0 1 320px; min-width: 140px; }
+.quick-add-input { width: 100%; }
+/* Search, at the end of the bar. Quick add's hint shows in its place, as
+   wide as its words, never without "Due" or the words it read (Batch 25,
+   F-6): where Search's room is short, Add a task gives up the rest, down to
+   its least (140), its start and height unchanged. */
+.search-input { flex: 0 1 180px; min-width: 112px; }
+.quick-add-hint { flex: none; min-width: 112px; max-width: calc(100% - 148px); }
+/* Its clear button keeps a gap from the words typed (last look, L-13). */
+.search-input::-webkit-search-cancel-button { margin-left: 4px; }
+
+/* What quick add understood: one line in the bar, in Search's place while
+   the add box has the keys (tools.ts), so it covers nothing (F-34). Level
+   with the words typed, so never higher than the boxes' top edge (Batch 10
+   review, R-12): "Due Fri, Nov 20 · Keep "fri" in the title", or without
+   "in the title" where the room is short. */
+.quick-add-hint {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  overflow: hidden;
+  color: var(--ink);
+  font: 12px/16px var(--ui);
+  white-space: nowrap;
+}
+/* Only in the smallest window, where even the shorter words don't fit, the
+   link gives way first, cut with "…" (its whole words in its tooltip). */
+.quick-add-said { flex: 0 0.01 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.quick-add-said::after { content: "\00B7"; margin-left: 4px; color: var(--ink-soft); font-weight: 400; }
+.quick-add-hint .quick-add-keep { flex: 0 100 auto; min-width: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Where one line can't hold "Due", the day and the words read whole (the
+   smallest window, the narrowest pane): two lines, the day over the link,
+   in the middle of the bar's row, level with the box (the reviewer's R-4). */
+.quick-add-hint.two-lines { flex-direction: column; align-items: flex-start; gap: 0; }
+.quick-add-hint.two-lines > * { flex: none; max-width: 100%; }
+.quick-add-hint.two-lines .quick-add-said::after { content: none; }
+
+/* The open task: one column, top to bottom ------------------------------------------
+   The actions and where it stands (src/renderer/start/), the title, what an
+   agent did on a task it finished (src/renderer/trail/), the settings, the
+   notes, the facts and the trail. The column grows with the pane up to
+   about 100 characters a line of notes, and past that stays in the middle
+   of the pane, as Corillo's page does on a big screen, so a wide window
+   leaves no great empty band at one side (Batch 25, F-4; before, 85
+   characters at the pane's left). Everything starts at the column's one
+   left edge, and the top bar's tools follow it (tools.ts). */
+
+#detail-start, #detail-fields, #detail-facts, #detail-trail { max-width: 640px; margin-inline: auto; }
+
+.edit { container-type: inline-size; display: flex; flex-direction: column; gap: 12px; }
+/* The title shows whole: one line high, and it wraps when it is long. It
+   reads as plain words on the pane, its first letter on the column's left
+   edge with the line under it, and becomes a box only once clicked or given
+   the keys (feedback 2026-11-22: "presented as normal text that only turns
+   into an entry field when you click on it"). Under the pointer, a soft
+   fill says it can be typed in. Its box is drawn wider by its padding and
+   edge on each side, so nothing moves when the box shows. */
+#detail-fields .edit-title { width: calc(100% + 18px); margin-inline: -9px; height: auto; min-height: 32px; padding: 4px 8px; font: 600 15px/20px var(--ui); field-sizing: content; resize: none; overflow: hidden; }
+#detail-fields .edit-title:not(:focus) { border-color: transparent; background: transparent; cursor: text; }
+#detail-fields .edit-title:not(:focus):hover { background: var(--hover); }
+/* The facts' line (drawn by the lists: "T-43 · Open · made today"), moved
+   in under the title (src/renderer/edit/fields.ts): close to it, as its
+   subtitle, so a task's ID is seen without scrolling (feedback 2026-11-22). */
+#detail-fields #detail-facts { max-width: none; margin: -8px 0 0; }
+
+/* Each setting, and the notes: its name over it, as Corillo names its fields. */
+.edit-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.edit-label { color: var(--ink-soft); font: 600 12px/16px var(--ui); }
+.edit-value { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+
+/* The settings: a grid of cells as wide as a day box, with the same gap
+   between each, in one order at every width: Defer until, Due, Repeat, Who,
+   Suggested agent (Batch 25, F-5; before, a wide pane put Due beside Defer
+   until and Repeat last). Defer until takes two cells, for Tomorrow and
+   Next week beside its box.
+   - Two across from the pane's usual width up: Defer until; Due and Repeat;
+     Who and Suggested agent. A wider pane changes nothing.
+   - One across in a narrow pane, in the same order.
+   Repeat is in the last column, which takes the room that is left:
+   switched on, it needs more than a cell ("every 2 weeks" and the days),
+   and nothing else moves when it grows; so does Suggested agent, for a long
+   name (F-25). Tab goes row by row, as the person reads them (reading-flow). */
+.edit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 16px; align-items: start; reading-flow: grid-rows; }
+@container (min-width: 336px) {
+  .edit-grid { grid-template-columns: 160px minmax(160px, 1fr); }
+  .edit-field-defer { grid-column: span 2; }
+}
+
+/* The line by Who (F-12): right under it, across the column beside it too,
+   so it reads in a line or two. One across, it is the next thing after Who. */
+#detail-fields .edit-who-note { margin: 0; color: var(--ink-soft); font: 12px/16px var(--ui); }
+@container (min-width: 336px) {
+  #detail-fields .edit-who-note { grid-area: 4 / 1 / 5 / -1; }
+}
+
+/* A day: as wide as a day written out with its year ("Wed, Dec 29, 2027"),
+   with room for its clear button, at any width of the pane. Defer until and
+   Due are the same. */
+.edit-day-box { position: relative; display: inline-flex; flex: none; width: 160px; }
+#detail-fields .edit-day { width: 100%; padding-right: 24px; }
+/* Its clear button: Corillo's close mark, drawn (src/renderer/shell/marks.ts). */
+#detail-fields .edit-clear {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+}
+#detail-fields .edit-clear:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+/* Tomorrow and Next week: beside the box, starting where the next column of
+   settings starts, so they line up with Repeat and Suggested agent, and
+   sharing a cell's 160 pixels, so they end where the lists under them end
+   (D-22). */
+.edit-field-defer .edit-value { column-gap: 16px; }
+.edit-defer-later { display: inline-grid; flex: none; grid-template-columns: 1fr 1fr; gap: 8px; width: 160px; }
+/* One across, there is no column to line up with: they keep to their own
+   size, 8 from the box, so they stay beside it wherever they fit and go
+   under it as a pair only where they don't (F-27). */
+@container (max-width: 335px) {
+  .edit-field-defer .edit-value { column-gap: 8px; }
+  .edit-defer-later { width: auto; }
+}
+/* A day it can't read: kept as typed, with the warning edge and one line
+   beside the box's name, until the person fixes it (F-15). On the name's
+   own line, as high as the name, so nothing in the details moves when it
+   shows (Batch 26, S-14; before, under the box, where it pushed the rest
+   down a line or two). */
+#detail-fields .edit-day[aria-invalid="true"] { border-color: var(--warning-ink); }
+.edit-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+#detail-fields .edit-day-bad { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; color: var(--warning-ink); font: 12px/16px var(--ui); text-overflow: ellipsis; white-space: nowrap; }
+#detail-fields .edit-day-bad[hidden] { display: none; }
+/* A done or dropped task's settings: what each holds, as plain words under
+   its name, in place of its controls, so nothing looks as if it can be
+   changed (Batch 26, S-18; before, Defer until alone was greyed, F-24 and
+   R-9). As tall as a box's line, so the names line up as they do over
+   boxes. Its name is said with it to VoiceOver, unseen, as the facts' are. */
+#detail-fields .edit-fact { position: relative; margin: 0; color: var(--ink); font: 13px/20px var(--ui); overflow-wrap: anywhere; }
+#detail-fields .edit-fact-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#detail-fields .edit-field:has(> .edit-fact:not([hidden])) .edit-day-bad { display: none; }
+/* 76 pixels each: room for "Next week" with 4 on each side, centred. */
+#detail-fields .edit-defer-to { padding: 0 4px; }
+
+/* Who, Suggested agent and Repeat while it is off: as wide as a day box, so
+   the block lines up; never wider than their cell. Suggested agent grows
+   with a longer name, so a guess shows whole: "Financial advisor (a guess)"
+   (Batch 25, F-25). */
+#detail-fields .edit-agent, #detail-fields .edit-repeat:not(.on) .edit-repeat-unit { width: 160px; max-width: 100%; }
+#detail-fields .edit-field-suggested .edit-agent { width: auto; min-width: 160px; field-sizing: content; }
+
+.edit-repeat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.edit-repeat-word { color: var(--ink-soft); }
+#detail-fields .edit-repeat-count { width: 48px; }
+/* A week's days: seven on one line where they fit, else four and three,
+   evenly, never one left alone (F-27). As wide as Repeat's cell. */
+.edit-field-repeat { container: repeat / inline-size; }
+.edit-repeat-days { display: grid; flex-basis: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+@container repeat (min-width: 272px) {
+  .edit-repeat-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+#detail-fields .edit-repeat-day { height: 24px; padding: 0 4px; font-weight: 400; }
+#detail-fields .edit-repeat-day[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+/* The notes, the part the person reads: the full width of the column, and the box
+   grows with its text, so the details pane scrolls, never the box. */
+#detail-fields .edit-notes { width: 100%; height: auto; min-height: 64px; padding: 8px; line-height: 20px; field-sizing: content; resize: none; overflow: hidden; }
+/* Over the notes of a task handed back with a question: how to answer it
+   (F-3), one quiet line under their name, as the line by Who. */
+#detail-fields .edit-answer-how { margin: 0; color: var(--ink-soft); font: 12px/16px var(--ui); }
+/* A waiting task's box (src/renderer/waiting/), under the notes; nothing when the task isn't waiting. */
+.edit-waiting:empty { display: none; }
+
+/* The facts (drawn by the lists), under the title: one quiet line, its
+   parts apart by a dot (F-13). Each fact's name is kept for VoiceOver, unseen,
+   and placed inside the line: placed by the page, a name below the fold of
+   the details made the whole window scroll (Batch 16). */
+#detail-facts .facts { position: relative; display: block; margin: 0; color: var(--ink-soft); font: 12px/16px var(--ui); }
+#detail-facts .facts dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#detail-facts .facts dd { display: inline; margin: 0; color: var(--ink-soft); }
+#detail-facts .facts dd + dt + dd::before { content: "\00B7"; padding: 0 8px; }
+
+/* A task waiting for the person's OK: its box, calm, never drawn like something that
+   went wrong (F-17). The task its run was working on is set apart by the
+   quoted text's bar, which the run can't type, so where its words end can't
+   be faked (W-5; Batch 25 review, R-2), and by quote marks and its weight.
+   No fill of its own, which drew it like a box to type in (Batch 25, F-26;
+   before, Batch 11's L-8). Approve is the main button (src/renderer/waiting/). */
+#detail .facts-waiting { border-color: var(--accent-line); background: var(--accent-tint); color: var(--ink); }
+#detail .facts-waiting .quoted { background: none; font-weight: 600; }
+#detail .facts-waiting .quoted::before { content: "\201C"; }
+#detail .facts-waiting .quoted::after { content: "\201D"; }
+/* With Increase contrast, its edge in the accent, as Start's calm box (Batch 15, item 2). */
+@media (prefers-contrast: more) { #detail .facts-waiting { border-color: var(--accent); } }
+
+/* Dragging ------------------------------------------------------------------------ */
+
+.row.dragging { opacity: 0.5; }
+.row.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.row.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+.group.drop-into { border-radius: 6px; outline: 2px solid var(--accent-line); outline-offset: -2px; }

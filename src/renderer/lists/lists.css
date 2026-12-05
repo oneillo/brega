@@ -1,0 +1,386 @@
+/* The lists (index.ts): the tabs, the Tasks tab's bar, the groups and rows,
+   and the detail pane's facts. The trail's look is in src/renderer/trail/.
+   Tokens and the frame are in the shell's style.css. */
+
+/* Tabs: Corillo's tab bar. The tab in front joins the list below it, so the
+   three of them always sit over the list, clear of the pane (the shell's
+   divider.ts keeps the list that wide). Narrow enough that the list keeps
+   that room beside the pane in the narrowest window. ------------------------ */
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* 52 at least and 8 in at each side (64 and 12 before Batch 36): four tabs
+     with their counts in about the room three had, so the list can still go
+     down to MIN_LIST (divider.ts) beside them. */
+  min-width: 52px;
+  /* 1 for its top edge and 36 under it, so its name's middle is 18 over the
+     bar's line, level with the boxes beside the tabs (style.css, #top). The
+     tab in front is 1 taller, to cover the line, and keeps that pixel under
+     its name, so its name stays level with the others. */
+  height: 37px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 12px/16px var(--ui);
+  user-select: none;
+}
+.tab:hover:not(:disabled) { background: var(--ground); color: var(--ink); }
+.tab:active:not(:disabled) { background: var(--ground); }
+.tab:focus-visible { outline-offset: -2px; }
+/* A small window (Batch 36): four tabs, Decisions among them, with their
+   counts, in the room three had, so the list beside an open task stays as
+   narrow and the pane as wide as before (divider.ts keeps the list wide
+   enough for its tabs). The names closer to their edges, nothing else. */
+@media (max-width: 659px) {
+  .tab { min-width: 0; padding: 0 4px; gap: 4px; }
+}
+.tab[aria-selected="true"], .tab[aria-selected="true"]:hover:not(:disabled) {
+  height: 38px;
+  margin-bottom: -1px;
+  padding-bottom: 1px;
+  border-color: var(--control-line);
+  background: var(--page);
+  color: var(--ink);
+  font-weight: 500;
+}
+/* Review's count: what agents have put in front of you. */
+.tab-count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 11px/16px var(--ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* The Tasks tab's bar: whose tasks (Corillo's two-part switch, the one shown
+   raised), and Show deferred at the right. When the list is too narrow for
+   both, Show deferred goes onto a line of its own, under the switch. */
+
+.view-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  background: var(--page);
+}
+/* Once rows are under the bar, it has an edge, as Corillo's panels do, so a
+   row going under it, focus ring and all, reads as going under (shell.ts sets
+   data-scrolled; Batch 27, B-20). */
+#view[data-scrolled] > .view-bar { box-shadow: 0 1px 0 var(--chrome-line); }
+.whose-switch { display: flex; flex: none; gap: 2px; padding: 2px; border-radius: 8px; background: var(--chrome); }
+.whose-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 500 12px/16px var(--ui);
+}
+.whose-option:hover:not(:disabled), .whose-option:active:not(:disabled) { background: transparent; color: var(--ink); }
+/* The one shown: raised, its edge in the controls' edge colour, 3:1 on the track (Batch 11, G-16). */
+.whose-option[aria-pressed="true"], .whose-option[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: var(--control-line);
+  background: var(--page);
+  color: var(--ink);
+  font-weight: 600;
+}
+.whose-count { color: var(--ink-soft); font-weight: 500; font-variant-numeric: tabular-nums; }
+.show-deferred { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 12px; white-space: nowrap; user-select: none; }
+.show-deferred input { margin: 0; }
+
+/* Groups --------------------------------------------------------------------------- */
+
+/* A little air (Batch 9, item 4): rows 36 pixels apart, a gap under each
+   heading, and more between groups. Only space: no lines or boxes. The same
+   in every tab, the pane open or not. */
+#view:not([data-tab="tasks"]) { padding-top: 12px; }
+.group { margin: 0 0 12px; padding: 0 8px; }
+/* A group with nothing in it takes no room, except as a place to drop a task while one is dragged. */
+.group.empty { display: none; }
+#view.dragging .group.empty { display: block; }
+.group-name { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0 0 4px; padding: 0 8px; font-size: 13px; font-weight: 600; }
+.group-name:has(.group-heading) { padding: 0; }
+.group-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: 600 13px/16px var(--ui);
+  text-align: left;
+}
+.group-heading:hover:not(:disabled) { background: var(--hover); }
+.group-heading:active:not(:disabled) { background: var(--pressed); }
+/* A task the person just added went into this group out of sight (index.ts,
+   showWhereAdded): its heading is lit in the accent's tint for a moment,
+   then fades back (F-3). As long as LIT_MS. */
+.group.lit .group-heading { animation: group-lit 2000ms ease-out; }
+@keyframes group-lit {
+  0%, 60% { background-color: var(--accent-tint); }
+  100% { background-color: transparent; }
+}
+/* The chevron in a box as wide as a row's tick box column (16), so a
+   heading's words start where the titles under it start (D-21). */
+.group-chevron { flex: none; width: 16px; color: var(--ink-soft); }
+.group.closed .group-chevron { transform: rotate(-90deg); }
+.group-count { color: var(--ink-soft); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.group[data-group="past_due"] .group-count { color: var(--warning-ink); }
+/* "N more" and "Show fewer": their words start where the titles above them start (24 in, then their own 8). */
+.group-more, .group-fewer { margin: 4px 0 4px 24px; padding: 0 8px; }
+/* Under every task the window holds of a group bigger than that (Batch 27,
+   Part A): plain words in the soft ink, lined up with the "N more" line. */
+.group-not-held { margin: 4px 0 4px 24px; padding: 0 8px; color: var(--ink-soft); font: 12px/16px var(--ui); }
+
+.view-empty, .view-more { margin: 0; padding: 12px 16px; color: var(--ink-soft); font-size: 13px; }
+.view-keys { white-space: nowrap; }
+/* Review with nothing in it (Batch 25, F-15): a finished state on the rows'
+   grid. A quiet done mark in the tick boxes' column, "Nothing to review." in
+   the headings' ink and weight where the titles start, on a line a heading's
+   height, and under it, in the soft ink, what will ever arrive here. */
+.review-empty { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; column-gap: 8px; padding: 0 16px; }
+.review-empty-mark { grid-row: 1; grid-column: 1; color: var(--ink-soft); }
+.review-empty .view-empty { display: flex; grid-row: 1; grid-column: 2; align-items: center; min-height: 32px; padding: 0; color: var(--ink); font-weight: 600; }
+.view-empty-what { grid-row: 2; grid-column: 2; margin: 0; color: var(--ink-soft); font-size: 13px; }
+/* The first run, with no tasks at all: the list says how to add one, and the
+   pane beside it says nothing, as there is nothing to select (F-22). */
+#view[data-first-run] ~ #detail-none > * { visibility: hidden; }
+
+/* Rows: the box, the title, then its status, who and day in quiet words.
+   The title keeps at least 160 pixels, or its own width when that is less:
+   when it would have less, the quiet words go under it, starting where it
+   starts, as Review's notes do (F-20), and a title still too long ends in
+   "…". So a short title and its day share one line in a narrow list
+   (Batch 13, L-11). The tick box sits in a column 16
+   wide, so the titles start 8 after it, where the group headings' words
+   start; the box's column and the title's line are both 28 high, so the box
+   stays level with the title when the quiet words go under it. ---------------- */
+
+.rows { margin: 0; padding: 0; list-style: none; }
+.row {
+  display: grid;
+  position: relative;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  user-select: none;
+}
+.row-tick { display: flex; align-items: center; height: 28px; }
+.row-main { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; min-width: 0; }
+.row:hover { background: var(--hover); }
+/* The open task's row: the tint, and a 2-pixel accent bar at its left edge,
+   so it can't be taken for the row under the pointer (F-6). */
+.row[aria-selected="true"] { background: var(--accent-tint); }
+.row[aria-selected="true"]::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 0; width: 2px; background: var(--accent); }
+.row:focus-visible { outline-offset: -2px; }
+.row-done { width: 14px; height: 14px; margin: 0; }
+/* A dropped task: in place of an empty box to tick, a mark of its own, an
+   arrow turning back, for what a click on it does ("Bring back", its
+   tooltip). Drawn in the soft ink, the ink under the pointer (F-25). */
+.row[data-status="dropped"] .row-done {
+  appearance: none;
+  background: var(--ink-soft);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 2.75 2.5 5.25 5 7.75'/%3E%3Cpath d='M2.75 5.25h5.5a3 3 0 0 1 0 6h-2.5'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 2.75 2.5 5.25 5 7.75'/%3E%3Cpath d='M2.75 5.25h5.5a3 3 0 0 1 0 6h-2.5'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+}
+.row[data-status="dropped"] .row-done:hover { background: var(--ink); }
+/* The keys on it: the tick boxes' ring, square and 2 out, drawn by its
+   column, since the mask that draws the arrow would hide a ring of its own
+   (Batch 11, G-9). Where the mark sits: at the column's left, (28 - 14) / 2 down. */
+.row[data-status="dropped"] .row-tick { position: relative; }
+.row[data-status="dropped"] .row-tick:has(.row-done:focus-visible)::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  pointer-events: none;
+}
+/* One line of the title's own words, 28 high with its margins, so the quiet words beside it centre on it. */
+.row-title { flex: 1 1 160px; flex-basis: calc-size(max-content, min(size, 160px)); min-width: 0; margin: 4px 0; overflow: hidden; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.row-meta { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
+/* A row with no quiet words (one due today, under Today) gives the title the whole line, gap and all (L-11). */
+.row-meta:empty { display: none; }
+/* The narrowest list (Batch 26, A-7): one row shape. Under 360 pixels (the
+   smallest window with a task open, or the divider near its left end), a
+   title and its quiet words sharing a line or not went by how long each was,
+   so rows of one line and of two were mixed and the days jumped between
+   columns. There the quiet words always go under the title, starting where
+   it starts, and the title has the whole line. A row with none stays one
+   line. Review's who and day stay at the right, as its shape has them.
+   The quiet words' line is as high as a name on its colour (20), with words
+   or without, so every such row is one height. */
+@container list (width < 360px) {
+  #view .row-title { flex-basis: 100%; }
+  #view .row-meta { min-height: 20px; }
+}
+/* A task waiting for your OK has more beside its title (who made it, its
+   day, Dismiss): when the whole title doesn't fit beside them, they go under
+   it, so the title is never cut where it would fit (Batch 13, L-9). */
+.group[data-group="waiting"] .row-title { flex-basis: max-content; }
+/* Review's rows, one shape at every width (Batch 25, F-14): the title, with
+   who and the day at the right; what the agent said under it (a finished
+   row); then the row's buttons, under the title and starting where it
+   starts: Dismiss as Looks good and Reopen (index.ts, reviewShape). The days
+   in one column as wide as the widest (--review-day), right-aligned, so the
+   names and the days share their edges down the tab. Who and the day stay at
+   the right when they go under a title too long to share its line. */
+.group:is([data-group="waiting"], [data-group="finished"]) .row { grid-template-columns: 16px minmax(0, 1fr); row-gap: 4px; padding-bottom: 8px; }
+.group:is([data-group="waiting"], [data-group="finished"]) .row-meta { margin-left: auto; }
+.group:is([data-group="waiting"], [data-group="finished"]) .row-meta > :is(.row-day, .row-due, .row-day-none) { min-width: var(--review-day, 0); text-align: right; }
+.group[data-group="waiting"] .row > .row-actions { grid-row: 2; grid-column: 2; align-self: start; }
+.group[data-group="finished"] .row > .row-actions { grid-row: 3; grid-column: 2; align-self: start; }
+.row-due.late { color: var(--warning-ink); font-weight: 500; }
+/* Ticked a moment ago, before it leaves (F-14): the title in the soft ink, as a done one's. */
+.row.ticking .row-title { color: var(--ink-soft); }
+.row-tag { padding: 2px 8px; border-radius: 4px; background: var(--accent-tint); color: var(--accent-ink); font-size: 11px; font-weight: 600; }
+.row-tag.dropped { background: var(--tag-quiet); color: var(--ink-soft); }
+.row[aria-selected="true"] .row-tag { background: var(--page); }
+/* A task an agent added, until it is opened (Batch 26, A-1; kept across
+   restarts, Batch 29): "New", first in the quiet words, on the accent as Review's count
+   is, something put in front of the person. One pill shape with the tags,
+   as high as a name on its colour (20), its height in its line. */
+.row-new { padding: 0 8px; border-radius: 4px; line-height: 20px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 600; }
+/* An agent's name on its façade colour, as in Corillo; you in plain words.
+   One pill shape with the tags: 2 and 8 in, 4-pixel corners (D-16). */
+.row-who { padding: 2px 8px; border-radius: 4px; background: var(--agent-colour, var(--chrome)); color: var(--agent-ink); font-size: 11px; font-weight: 600; }
+.row-who.you { padding: 0; background: none; color: var(--ink-soft); font-size: 12px; font-weight: 400; }
+/* Who finished it, in Done and Review: "by you", or "by" and the agent's name on its colour (F-40). */
+.row-by { display: inline-flex; align-items: center; gap: 4px; }
+[data-colour="peach"] { --agent-colour: var(--agent-peach); }
+[data-colour="sky"] { --agent-colour: var(--agent-sky); }
+[data-colour="mint"] { --agent-colour: var(--agent-mint); }
+[data-colour="lilac"] { --agent-colour: var(--agent-lilac); }
+[data-colour="ochre"] { --agent-colour: var(--agent-ochre); }
+[data-colour="rose"] { --agent-colour: var(--agent-rose); }
+/* The bar beside an agent's own words (trail.css, start.css): a deeper step of
+   its colour, half of it mixed with the ink, so it reaches 3:1 on the pane,
+   the boxes it sits in and its own words' fill, light and dark (G-17). */
+[data-colour] { --agent-bar: color-mix(in srgb, var(--agent-colour) 50%, var(--ink)); }
+/* With Increase contrast, a third of its colour (35%): 4.86:1 or more in
+   light and 5.34:1 in dark, on every surface and fill it sits by (Batch 15,
+   item 2). Its hue still shows, so agents can still be told apart. */
+@media (prefers-contrast: more) { [data-colour] { --agent-bar: color-mix(in srgb, var(--agent-colour) 35%, var(--ink)); } }
+/* Deferred, shown with Show deferred: quiet, in the soft ink, with the day it
+   comes back. Not greyed: it can be opened and changed, so its words read at
+   4.5:1 (Batch 11, G-7); --muted is for what can't be used right now. */
+.row.deferred .row-title, .row.deferred .row-due { color: var(--ink-soft); }
+.row-back { font-style: italic; }
+/* A task an agent handed back, until the person changes it, starts it again or
+   finishes it (Batch 12, item 7): a dot, then "Handed back" in the row's
+   quiet words, as a working agent's name sits after its dot (agents.css).
+   The dot the size of that one, in the accent, as Review's count is:
+   something put in front of the person. 4.3:1 or more on the row, the pointer's
+   row and the open row's tint, light and dark. */
+.row-handed-back { display: inline-flex; align-items: center; gap: 4px; }
+.row-handed-back-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+/* Finished: done in the soft ink, dropped struck through. */
+.row[data-status="done"] .row-title { color: var(--ink-soft); }
+.row[data-status="dropped"] .row-title { color: var(--ink-soft); text-decoration: line-through; }
+
+/* The detail pane's facts, under the title in editing's fields (edit.css) ----------- */
+
+/* The pane's parts are 24 apart, with no rules between them (D-13); in under the title, edit.css sets the facts' room. */
+#detail-facts:not(:empty) { margin-top: 24px; }
+/* A waiting task's box, under its notes (drawn by src/renderer/waiting/, placed by editing). */
+.facts-waiting { margin: 0; padding: 8px 12px; border: 1px solid var(--warn-line); border-radius: 6px; background: var(--warn-tint); color: var(--warning-ink); font-size: 12px; line-height: 16px; }
+/* Its lines: that it waits, then where it came from (src/renderer/waiting/). */
+.facts-waiting p { margin: 0; overflow-wrap: anywhere; }
+.facts-waiting p + p { margin-top: 4px; }
+/* The task the run was started for: always one line, cut short (the whole title in its tooltip), so a run that changes that title can't move Approve (R-1). */
+.facts-waiting .waiting-quote { height: 1lh; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; }
+/* Approve, at the foot of the box: under the whole title and notes, for this task only. */
+.waiting-actions { display: flex; gap: 8px; margin-top: 8px; }
+.facts dd[data-fact="id"] { font-variant-numeric: tabular-nums; user-select: text; }
+.fact-by { display: block; color: var(--ink-soft); }
+
+/* Show in Rex on a row an agent's session works on (Batch 26, A-3, a change
+   to how the person works): it took the title's room, so the title was cut
+   even with the open task's own Show in Rex beside it. Now it takes no room:
+   laid over the right end of the row, on the title's line, it shows only
+   while the pointer is on the row or the keys are on it, and nothing else on
+   the row moves. At the row's end, not the title's, so a click aimed at the
+   title still opens the task. Out of sight it can't be clicked, and it stays
+   a Tab stop after its row and a button VoiceOver can find (hidden by its
+   opacity, not taken away). What it covers fades into the row's own ground
+   at its left, as a title cut short ends. The dot in the agent's name says
+   it is working the rest of the time. */
+.row-meta > .row-rex {
+  --row-ground: var(--page);
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  opacity: 0;
+  pointer-events: none;
+}
+.row-meta > .row-rex::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: calc(100% + 1px);
+  bottom: -1px;
+  width: 24px;
+  background: linear-gradient(to right, transparent, var(--row-ground) 66%);
+  pointer-events: none;
+}
+.row:is(:hover, :focus-within) .row-meta > .row-rex { opacity: 1; pointer-events: auto; }
+.row:hover .row-meta > .row-rex { --row-ground: var(--hover); }
+.row[aria-selected="true"] .row-meta > .row-rex { --row-ground: var(--accent-tint); }
+/* The narrowest list (A-7): the title has its line to itself, so the button
+   sits on the quiet words' line under it, at its end, centred on it, and
+   covers the day at most, never the title (review, R-2). */
+@container list (width < 360px) {
+  #view .row-meta > .row-rex { top: auto; bottom: 0; }
+  #view .row-meta > .row-rex::before { top: 0; bottom: 0; }
+}
+
+/* A reminder waiting for his OK (Batch 34; src/renderer/waiting/reminders.ts
+   draws it opened). Its row is a waiting task's shape: in the tick box's
+   column a bell in the soft ink, for nothing in Brega ticks it; then the
+   title, with "For Reminders" on the tags' tint, its list and its day at the
+   right. A list Settings no longer names for it, a time that passed and a
+   send that failed are in the warning ink, as a past due day is. The
+   failure's reason is one line under the title, cut short, and Dismiss
+   goes under it. */
+.row-reminder .row-tick { color: var(--ink-soft); }
+.row-reminder-mark { display: block; }
+.row-list.changed, .reminder-list.changed, .row-passed { color: var(--warning-ink); font-weight: 500; }
+.row-reminder > .row-failure { grid-row: 2; grid-column: 2; min-width: 0; margin: 0; overflow: hidden; color: var(--warning-ink); font-size: 12px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; }
+.group[data-group="waiting"] .row-reminder:has(> .row-failure) > .row-actions { grid-row: 3; }
+
+/* Opened: where it stands, the whole title, where and when it goes, the
+   whole note, then the box with who asked for it and Approve, 8 apart. */
+.reminder-open { display: flex; flex-direction: column; gap: 8px; }
+.reminder-open > p { margin: 0; }
+.reminder-title { margin: 4px 0 0; font: 600 15px/20px var(--ui); overflow-wrap: anywhere; user-select: text; }
+.reminder-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink-soft); font-size: 12px; line-height: 20px; }
+.reminder-when.late { color: var(--warning-ink); font-weight: 500; }
+.reminder-note { font-size: 13px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.reminder-passed, .reminder-failure, .reminder-changed { color: var(--warning-ink); font-size: 12px; line-height: 16px; }
+.reminder-open .facts-waiting { margin-top: 8px; }

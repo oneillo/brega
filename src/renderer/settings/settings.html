@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<title>Settings</title>
+</head>
+<!-- Settings' own window (src/main/settings.ts). Its one script is
+     settings.js (settings.ts here), which scripts/build.mjs names by its
+     hash in the rule above, as it does the main page's. -->
+<body class="settings-window">
+<main class="settings">
+  <div class="settings-row" role="group" aria-labelledby="work-label">
+    <span class="settings-label" id="work-label"></span>
+    <span class="settings-value" id="work-folder"></span>
+    <button type="button" id="work-choose" aria-describedby="work-lost work-note"></button>
+    <p class="settings-note" id="work-note"></p>
+    <p class="settings-refused" id="work-lost" hidden></p>
+    <p class="settings-refused" id="work-refused" role="alert" hidden></p>
+  </div>
+  <section class="settings-part settings-scheduler" id="scheduler" aria-labelledby="scheduler-heading">
+  <h2 class="settings-label" id="scheduler-heading"></h2>
+  <span class="settings-list-label" id="scheduler-label"></span>
+  <button type="button" role="switch" class="settings-switch" id="scheduler-switch" aria-checked="false" aria-labelledby="scheduler-label" aria-describedby="scheduler-note scheduler-held" disabled></button>
+  <p class="settings-note" id="scheduler-note"></p>
+  <p class="settings-note" id="scheduler-held" hidden></p>
+  <p class="settings-refused" id="scheduler-said" role="alert" hidden></p>
+  </section>
+  <section class="settings-part" id="reminders" aria-labelledby="reminders-heading">
+  <h2 class="settings-label" id="reminders-heading"></h2>
+  <div class="settings-list-row">
+    <label class="settings-list-label" for="list-personal" id="list-personal-label"></label>
+    <select id="list-personal" disabled></select>
+    <form class="settings-new-list" id="new-personal" hidden>
+      <input type="text" id="new-personal-name" autocomplete="off" spellcheck="false">
+      <button type="submit" class="primary" id="new-personal-make"></button>
+      <button type="button" id="new-personal-cancel"></button>
+    </form>
+  </div>
+  <div class="settings-list-row">
+    <label class="settings-list-label" for="list-shared" id="list-shared-label"></label>
+    <select id="list-shared" disabled></select>
+    <form class="settings-new-list" id="new-shared" hidden>
+      <input type="text" id="new-shared-name" autocomplete="off" spellcheck="false">
+      <button type="submit" class="primary" id="new-shared-make"></button>
+      <button type="button" id="new-shared-cancel"></button>
+    </form>
+  </div>
+  <p class="settings-note" id="reminders-note"></p>
+  <p class="settings-refused" id="reminders-said" role="alert" hidden></p>
+  </section>
+</main>
+<script src="settings.js"></script>
+</body>
+</html>

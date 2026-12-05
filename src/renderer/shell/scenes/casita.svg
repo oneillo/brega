@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 6 224 178">
+  <path class="sky" d="M110.5 172A92 92 0 1 1 225.5 172Z"/>
+  <path class="grass" d="M90.6 150H245.4A92 92 0 0 1 225.5 172H110.5A92 92 0 0 1 90.6 150Z"/>
+  <path class="water" fill="none" stroke-width="3" stroke-linecap="round" d="M60 172H276M120 180H216"/>
+  <g class="ink" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect class="wall" x="112" y="92" width="112" height="68"/>
+    <rect class="slab" x="98" y="82" width="140" height="11" rx="2"/>
+    <rect class="door" x="128" y="106" width="24" height="54"/>
+    <rect class="door" x="180" y="106" width="30" height="28"/>
+    <path fill="none" d="M195 106V134M112 132H166V160M126 132V160M140 132V160M154 132V160"/>
+  </g>
+</svg>

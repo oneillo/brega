@@ -1,0 +1,74 @@
+Notices for two frameworks inside Electron's app
+
+Electron's app, which this app is built on, carries two small frameworks that
+neither Electron's notice (LICENSE.electron.txt) nor Chromium's
+(LICENSES.chromium.html) names: Mantle and ReactiveObjC. Electron's updater,
+Squirrel, uses them. This app doesn't use either. Both are under the MIT
+licence.
+
+Where each line below came from:
+
+- Read from the copies on disk, in each framework's Resources/Info.plist in
+  Electron 45.2.3: the names, the versions, and ReactiveObjC's line
+  "Copyright © 2014 GitHub. All rights reserved." Mantle's Info.plist has no
+  copyright line. Neither framework carries a licence text on disk.
+- From general knowledge, not read on disk and not fetched: that both are
+  under the MIT licence, the upstream copyright lines marked "upstream", and
+  where each project lives.
+- The licence's words are the standard MIT text, the same words as Electron's
+  notice beside this one.
+
+--------------------------------------------------------------------------------
+
+Mantle 1.0
+Inside Electron's app as Contents/Frameworks/Mantle.framework
+Upstream: https://github.com/Mantle/Mantle
+
+Copyright (c) GitHub, Inc. (upstream)
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+ReactiveObjC 3.1.0
+Inside Electron's app as Contents/Frameworks/ReactiveObjC.framework
+Upstream: https://github.com/ReactiveCocoa/ReactiveObjC
+
+Copyright © 2014 GitHub. All rights reserved. (on disk)
+Copyright (c) 2012 - 2016, GitHub, Inc. (upstream)
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

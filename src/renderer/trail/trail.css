@@ -1,0 +1,90 @@
+/* The trail (index.ts), under the facts in the detail pane. Each line: who,
+   how and when on one line, then what happened in the app's own words, in
+   the soft ink. Someone's own words (an agent's notes and the note it left
+   on finishing) are set apart in a block of their own, in the full ink, with
+   a bar in the agent's colour, as its name is on the rows. Tokens are in the
+   shell's style.css. */
+
+#detail-trail:not(:empty) { margin-top: 24px; }
+/* Named as Notes and each setting are (D-13). */
+.trail-heading { margin: 0 0 8px; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+.trail { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+/* Who, how and when on one line where they fit. Where they don't (a narrow
+   window), what doesn't fit goes on the next line, under the name, and the
+   how wraps at its spaces: no word is cut (last look, L-14). */
+.trail-by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.trail-who { flex: none; color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.trail-how { min-width: 0; color: var(--ink-soft); font-size: 12px; }
+.trail-when { flex: none; margin-left: auto; color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
+.trail-text { margin: 4px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 16px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.trail-said {
+  margin: 4px 0 0;
+  padding: 4px 8px;
+  border-left: 3px solid var(--agent-bar, var(--accent));
+  border-radius: 0 4px 4px 0;
+  background: var(--page);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* Old notes, folded under one line (index.ts, fold; Batch 24, item 2): the
+   line in the app's words' type, on the trail's left edge, with
+   Corillo's chevron as on the list's group headings (pointing right while
+   closed). Opened, the old notes show in the block above, under it. Only the
+   line itself is the place to click, and the focus ring is the window's own. */
+.trail-fold { margin: 4px 0 0; }
+.trail-fold-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 16px;
+  list-style: none;
+  cursor: default;
+}
+.trail-fold-line::-webkit-details-marker { display: none; }
+.trail-fold-line:hover { color: var(--ink); }
+.trail-fold-chevron { flex: none; transform: rotate(-90deg); }
+.trail-fold[open] > .trail-fold-line .trail-fold-chevron { transform: none; }
+/* The old notes' first line (F-9): one line, set apart as a quoted title is,
+   cut with "…" where it is longer. */
+.trail-fold-words {
+  min-width: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  background: var(--page);
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Closed, the old notes take no room at all, not even out of sight. */
+.trail-fold:not([open]) > .trail-said { display: none; }
+
+/* What an agent did on a task it finished or dropped (finished.ts), under
+   the title: who and when, named as the settings are, then its note whole,
+   set apart as on the trail, in its colour. */
+.edit-finished:empty { display: none; }
+.finished-by { display: flex; flex-direction: column; gap: 4px; }
+.finished-by p { margin: 0; color: var(--ink-soft); font: 12px/16px var(--ui); }
+.finished-by .finished-by-line { font-weight: 600; }
+.finished-by-said {
+  margin: 0;
+  padding: 4px 8px;
+  border-left: 3px solid var(--agent-bar, var(--accent));
+  border-radius: 0 4px 4px 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 13px/20px var(--ui);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}

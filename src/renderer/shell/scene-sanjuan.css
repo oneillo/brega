@@ -1,0 +1,16 @@
+/* Old San Juan: two painted houses with flat roofs and a cornice, each with
+   a balcony and an arched door on the pavement, over the curb and the
+   street, in the garita's round of sky (Batch 16, item 3). Five colours: the
+   sky as the garita's, a grey street, ochre and rose façades, and the
+   accent's lines and openings. At night the ochre takes the peach, as the
+   garita's stone does. */
+.detail-scene[data-scene="sanjuan"] .sky { fill: var(--accent-tint); }
+.detail-scene[data-scene="sanjuan"] .street { fill: var(--muted); }
+.detail-scene[data-scene="sanjuan"] .water { stroke: var(--agent-sky); }
+.detail-scene[data-scene="sanjuan"] .ochre { fill: var(--agent-ochre); }
+.detail-scene[data-scene="sanjuan"] .rose { fill: var(--agent-rose); }
+.detail-scene[data-scene="sanjuan"] .ink { stroke: var(--accent); }
+.detail-scene[data-scene="sanjuan"] .hole { fill: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  .detail-scene[data-scene="sanjuan"] .ochre { fill: var(--agent-peach); }
+}

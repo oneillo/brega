@@ -1,0 +1,25 @@
+{
+  "name": "tasks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small Mac to-do app with a connector for AI agents",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "electron": "45.2.3",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.0",
+    "typescript": "7.0.2"
+  },
+  "type": "module",
+  "main": "dist/main.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "./check",
+    "typecheck": "tsc -p .",
+    "build": "node scripts/build.mjs",
+    "long-run": "node scripts/build.mjs && node --test --test-concurrency=1 tests/long-run-year.ts"
+  }
+}

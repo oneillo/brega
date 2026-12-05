@@ -1,0 +1,459 @@
+/* Brega, Corillo's sibling: the same Adoquín palette (cobblestone blue-grey
+   for controls and accents, pastel façades for agents), type and spacing,
+   taken from Corillo's style.css (by the same author, MIT). Follows the Mac's
+   light or dark appearance.
+
+   The rules every part follows, as in Corillo:
+   - Colours come only from the tokens below, solid, never gradients.
+   - Interface text is in the Mac's own font, sentence case, never all
+     capitals.
+   - Every bar keeps its content 16 pixels in from the window's edge.
+   - Buttons, boxes and lists to pick from are 28 pixels tall (24 for the
+     small ones inside a box or a row of days), rows 36, group headings and
+     the title's box at least 32.
+   - Only things that float (menus, notices, quick add's hint) cast a shadow.
+
+   The scales (Batch 10). Every size, weight, line height, gap, padding,
+   margin and corner in the main window comes from these, and a test holds
+   them (tests/styles-scales.test.ts):
+   - Type, size and weight in pairs:
+       11 semibold   pills and counts only
+       12 regular    quiet words: days, facts, the trail, lines about a task
+       12 medium     controls: buttons, the switch, tabs, a late day
+       12 semibold   names of parts: over each setting, Notes, Trail; who on the trail
+       13 regular    the task's own words: row titles, boxes, notes, notices
+       13 semibold   group headings, "In progress with Writer"
+       15 semibold   the open task's title
+   - Line heights: 16 for a line; 20 where the task's own words wrap (the
+     notes, an agent's words on the trail) and for the title. Each font
+     shorthand says its line height, since it resets it.
+   - Spacing: 4, 8, 12, 16, 24, 48. 2 only inside a pill and the switch,
+     and above and below a link in the notes (so its lines leave no gap). 14
+     once, at the pane's top, so its first row is level with the switch.
+   - Corners: 4 for pills and tags, 6 for controls, rows and boxes, 8 for
+     what floats and the switch's track; dots are round.
+
+   This file holds the tokens and the frame (index.html). The lists' look is
+   in src/renderer/lists/*.css and editing's in src/renderer/edit/*.css; the
+   build puts them after this one. */
+
+:root {
+  color-scheme: light dark;
+  /* Surfaces, darkest to lightest */
+  --chrome: #E3E7E6;        /* the tab bar */
+  --ground: #EAEDEC;
+  --panel: #F3F5F4;
+  --page: #FFFFFF;          /* the list, cards, menus, fields; each window is made in it (src/main/appearance.ts) */
+  --hover: #E6EBEA;         /* under the pointer */
+  --pressed: #DAE0DF;       /* while pressed */
+  --chrome-line: #D2D8D7;   /* around what floats (notices, the hint), the switch's raised part */
+  --divider: #E3E7E6;       /* inside a surface */
+  /* Brega's own (Batch 10, F-5; Corillo's tokens above stay value for value):
+     the pane, the edges of controls, and a button's own fill. In dark nothing
+     blends: the pane sits a step below the list and the boxes on it, edges
+     stand out from it, and a button is told apart from a box. */
+  --pane: var(--panel);     /* the open task's details, and the pane with none open */
+  /* The edge of every box, list to pick from and button; the tab bar's foot,
+     the tab in front, the divider. At least 3:1 on every surface a control
+     sits on (Batch 11, G-3): 3.12 on the tab bar, 3.56 on the pane, 3.90 on
+     the list, 3.07 on the open row's tint. */
+  --control-line: #758484;
+  --button: #EAEDEC;        /* a button's fill: neither a box's white nor the pane's grey */
+  --button-hover: #E1E6E5;
+  --button-pressed: #D6DCDB;
+  --tag-quiet: var(--chrome); /* the Dropped tag */
+  /* Text */
+  --ink: #1F2427;
+  --ink-soft: #55606A;
+  --muted: #A9B2B8;         /* only for what can't be used right now */
+  /* A list to pick from: Corillo's chevron, in the ink (edit.css) */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.5 4 7 4' width='7' height='4' fill='none' stroke='%231F2427' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 4.75 2.5 2.5 2.5-2.5'/%3E%3C/svg%3E");
+  /* Cobblestone blue-grey */
+  --accent: #4F6D7A;
+  --accent-strong: #435E6A;
+  --accent-ink: #36505B;
+  --accent-tint: #DCE6EA;
+  --accent-line: #C3D3DA;
+  --on-accent: #FFFFFF;
+  /* Needs the person's attention */
+  --warn-tint: #F8E7E0;
+  --warn-line: #EBC9BC;
+  --warning-ink: #8A3F2A;
+  /* Façade pastels, one per agent (words.ts, agentColour); each is a background for the agent's name in --agent-ink. */
+  --agent-ink: #3B3F42;
+  --agent-peach: #EFC9A9;
+  --agent-sky: #B9CEE2;
+  --agent-mint: #B4D7C7;
+  --agent-lilac: #CEC1DF;
+  --agent-ochre: #E8D49C;
+  --agent-rose: #E9C0C0;
+  /* Depth, for what floats */
+  --menu-shadow: 0 8px 24px rgba(31, 36, 39, 0.14);
+  --backdrop: rgba(31, 36, 39, 0.24);
+  /* Type */
+  --ui: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* The first shell's names, kept so nothing written against them changes. */
+  --text: var(--ink);
+  --background: var(--page);
+}
+
+/* Dark: the same order of surfaces, just as muted. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chrome: #171B1E;
+    --ground: #1B2023;
+    --panel: #22282C;
+    --page: #262D31;
+    --hover: #2F373B;
+    --pressed: #384146;
+    --chrome-line: #353D42;
+    --divider: #2E363A;
+    /* The pane a step down, on the ground (#1B2023): boxes 1.18:1 from it.
+       Edges at least 3:1 everywhere (G-3): 4.57 on the tab bar, 4.34 on the
+       pane, 3.69 on the list, 3.02 on the open row's tint. */
+    --pane: var(--ground);
+    --control-line: #78858D;
+    /* Lighter than a box, as a Mac's buttons are in dark. */
+    --button: #313A3F;
+    --button-hover: #3A444A;
+    --button-pressed: #434E55;
+    /* The tab bar's colour reads as a hole in the list: one step up instead. */
+    --tag-quiet: var(--pressed);
+    --ink: #E3E7E6;
+    --ink-soft: #A3AEB4;
+    --muted: #5F6A70;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.5 4 7 4' width='7' height='4' fill='none' stroke='%23E3E7E6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 4.75 2.5 2.5 2.5-2.5'/%3E%3C/svg%3E");
+    --accent: #84A6B5;
+    --accent-strong: #97B5C2;
+    --accent-ink: #A9C6D3;
+    --accent-tint: #2C3C43;
+    --accent-line: #3E535C;
+    --on-accent: #142024;
+    --warn-tint: #36261F;
+    --warn-line: #563A30;
+    --warning-ink: #EBA48D;
+    /* Deeper façades, so the light name on them stays readable */
+    --agent-ink: #EEF0EF;
+    --agent-peach: #7A5A43;
+    --agent-sky: #4C6278;
+    --agent-mint: #48675A;
+    --agent-lilac: #625779;
+    --agent-ochre: #74653B;
+    --agent-rose: #754F52;
+    --menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --backdrop: rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* The Mac's "Increase contrast" (Accessibility > Display), through the
+   styles' own query for it; no setting of Brega's own (Batch 13, item 2).
+   Only the lines and the words get stronger: the surfaces stay as they are,
+   and each colour is a deeper step of its own hue (a lighter one in dark).
+   Against every surface each sits on: the controls' edges and the focus ring
+   at least 4.5:1, second-rank words (the soft ink, the accent's and the
+   warning's words, an agent's name on its colour) at least 7:1, the words
+   on the accent 7:1. And (Batch 15, item 2) the edges of the warm boxes and
+   the calm one (start.css, edit.css), the notice's edge (below) and the bar
+   in an agent's colour (lists.css) at least 4.5:1, as the controls' edges. View > Appearance's Light or Dark gets it too, as it
+   sets the light or dark the query below reads. Held by
+   tests/access-contrast.test.ts, with the query emulated.
+   The dark block sets every token the light one sets, so none of these
+   light values shows in dark. */
+@media (prefers-contrast: more) {
+  :root {
+    --control-line: #5B6767;  /* 4.62 on the open row's tint, 4.70 on the tab bar, 5.36 on the pane */
+    --accent: #405A65;        /* the ring: 5.77 on the open row's tint, 5.87 on the tab bar; 7.32 under white words */
+    --accent-strong: #36505B;
+    --accent-ink: #2F4650;    /* 7.83 on the open row's tint, 7.97 on the tab bar */
+    --ink-soft: #424A52;      /* 7.09 on the open row's tint, 7.22 on the tab bar */
+    --warning-ink: #763624;   /* 7.12 on the open row's tint, 7.53 in the warm box */
+    --warn-line: #9A4F39;     /* the warm boxes' edge: 5.40 on the pane, 4.66 on the open row's tint */
+    --agent-ink: #1F2427;     /* 9.19 or more on every façade */
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --control-line: #9DA6AC;  /* 4.62 on the open row's tint, 5.65 on the list, 6.64 on the pane */
+    --accent: #90AFBD;        /* the ring: 4.93 on the open row's tint, 5.23 under the pointer; 7.17 under its words */
+    --accent-strong: #A0BCC8;
+    --accent-ink: #B7D0DA;    /* 7.11 on the open row's tint, 7.54 under the pointer */
+    --ink-soft: #C6CDD1;      /* 7.12 on the open row's tint, 7.54 under the pointer */
+    --warning-ink: #F1C1B1;   /* 7.09 on the open row's tint, 8.94 in the warm box */
+    --warn-line: #D69A85;     /* the warm boxes' edge: 6.90 on the pane, 4.81 on the open row's tint */
+    --agent-ink: #EEF0EF;
+    /* The Dropped tag a step lower, so the soft ink on it reaches 7:1 (7.54). */
+    --tag-quiet: var(--hover);
+    /* Deeper façades, so the light name on each reaches 7:1. */
+    --agent-peach: #654A37;
+    --agent-sky: #3F5164;
+    --agent-mint: #3B554A;
+    --agent-lilac: #554B69;
+    --agent-ochre: #5A4E2E;
+    --agent-rose: #694749;
+  }
+}
+
+/* Base ------------------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+  font: 13px/16px var(--ui);
+}
+
+/* Words the app quotes that someone else wrote (a title in a trail line, in a
+   waiting task's box): set apart as the trail sets apart an agent's notes, in
+   the full ink on the page, with a bar, so they never read as the app's own.
+   The bar in the accent, 3:1 or more beside the words and around them (G-17). */
+.quoted {
+  padding: 0 4px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  background: var(--page);
+  color: var(--ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Buttons: one family, as in Corillo. A plain button, with a fill of its own
+   so it is never taken for a box; the primary one (one per place); and a
+   quiet text link. */
+button {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--button);
+  color: var(--ink);
+  font: 500 12px/16px var(--ui);
+  white-space: nowrap;
+}
+button:hover:not(:disabled) { background: var(--button-hover); }
+button:active:not(:disabled) { background: var(--button-pressed); }
+/* Greyed: muted words and the faint edge, as a greyed box and Start while it
+   starts have, so the controls' stronger edge (G-3) doesn't make it look usable. */
+button:disabled, button[aria-disabled="true"] { border-color: var(--chrome-line); color: var(--muted); }
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled) { border-color: var(--accent-strong); background: var(--accent-strong); }
+button.primary:active:not(:disabled) { border-color: var(--accent-ink); background: var(--accent-ink); }
+.link-button {
+  height: auto;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--accent-ink);
+  font: 500 12px/16px var(--ui);
+}
+.link-button:hover:not(:disabled), .link-button:active:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: 2px; }
+
+/* One focus ring, for keyboard use, and for every box the person types in: 2 pixels
+   of the accent, 2 out (Batch 11, G-3). */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::placeholder { color: var(--ink-soft); opacity: 1; }
+input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
+::selection { background: var(--accent-line); }
+
+/* The frame (index.html) ---------------------------------------------------------- */
+
+/* The tab bar: the tabs on the left, editing's tools (quick add, search) on
+   the right, one row on one middle line (Batch 18, the owner's words: "grids
+   of aligned items and white space"). 45 pixels of room over a 1-pixel line:
+   8 over the tabs, and the tabs' 37 (lists.css), standing on the line, the
+   one in front joining the list. The tab names' middle is 18 over the line,
+   and so is the middle of the tools' 24-pixel boxes: 6 under each box, clear
+   of the line (Batch 16, "too close to the line at the bottom"), and 15 over
+   it. */
+#top {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 46px;
+  padding: 0 16px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--control-line);
+}
+#tabs { flex: none; display: flex; align-items: flex-end; gap: 4px; }
+/* The tools' row is 36 high, standing on the line, so the boxes in its middle are 18 over it, level with the tab names. */
+#tools { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; align-self: flex-end; height: 36px; }
+/* With the pane: over the details column, start to end (tools.ts places them,
+   F-21). Add a task takes the room; Search keeps its width at the end. */
+/* Over the list (its bar is held up by a z-index), so the ring of a box in the
+   bar shows whole where it reaches past the bar's foot. */
+#top { position: relative; z-index: 2; }
+/* Safe: where the column is narrower than the two boxes' least (a mouse's
+   scroll bar beside the narrowest pane), Add a task still starts where the
+   column does, and the boxes run on past its end (Batch 16). */
+#tools[data-over="column"] { position: absolute; bottom: 0; left: var(--column-left); width: var(--column-width); justify-content: safe flex-end; }
+#tools[data-over="column"] .quick-add { flex: 1 1 320px; }
+
+/* The list, and the pane on its right (divider.ts). Whenever the pane shows,
+   with a task open or with room for it and none open, the list keeps its own
+   width (--list-width) and the pane takes the rest of the window. Without the
+   pane (data-pane unset), the list has the window to itself. The list is a
+   container, so its parts can fold when it is narrow, and the notice's
+   anchor, so it sits in the list's corner. */
+#body { flex: 1; min-height: 0; display: flex; }
+#view { flex: 1; min-width: 0; overflow-y: auto; scrollbar-gutter: stable; container: list / inline-size; anchor-name: --list; }
+#body[data-pane] > #view { flex: none; width: var(--list-width); }
+/* Where the Tasks tab's bar sits over the rows, the keys never bring a row
+   into sight under it: its height, one line or two, is kept clear at the
+   list's top (shell.ts measures it; none on Review and Done; Batch 27, B-20). */
+#view { scroll-padding-top: var(--bar-room, 0px); }
+/* Room at the list's end, so its last rows can be scrolled clear of the
+   notice (Batch 10 review, R-7): always enough for a notice of one line, so
+   nothing jumps as one comes and goes, and more while a taller one shows
+   (shell.ts sets it). */
+#view::after { content: ""; display: block; height: var(--notice-room, 66px); }
+/* The keys can wait on the list itself, after the open task leaves it (Batch
+   10, F-4): the window's focus ring just inside the list's edges says so,
+   while the open row keeps its tint and bar (Batch 11, G-5). Drawn over the
+   list, laid on it by its anchor, so the list's bar, held over the rows,
+   doesn't cover its top. */
+#view:focus-visible { outline: none; }
+#body:has(> #view:focus-visible)::after {
+  content: "";
+  position: fixed;
+  top: anchor(--list top);
+  right: anchor(--list right);
+  bottom: anchor(--list bottom);
+  left: anchor(--list left);
+  z-index: 2;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+#detail, #detail-none { flex: 1; min-width: 0; background: var(--pane); }
+/* The pane's first row is level with the list's: its 28-pixel buttons are
+   centred on the 32-pixel switch (and Review's first heading), which sit 12
+   pixels down, so they start 14 down (Batch 9, the polish pass). The one 14
+   on the spacing scale's side. */
+#detail {
+  overflow-y: auto;
+  padding: 14px 16px 48px;
+  scrollbar-gutter: stable;
+}
+#detail[hidden] { display: none; }
+/* With no task open: one quiet line (Batch 10, F-36), with the scene, in
+   the middle of the pane (scene.css, Batch 16). */
+#detail-none { padding: 12px 16px; }
+#body:not([data-pane="empty"]) > #detail-none, #detail:not([hidden]) ~ #detail-none { display: none; }
+.detail-none-words { display: flex; align-items: center; justify-content: center; min-height: 32px; max-width: 100%; margin: 0; color: var(--ink-soft); font: 13px/16px var(--ui); text-align: center; }
+
+/* The divider between them (divider.ts): a thin line in the controls' edge
+   colour, with a wider grip to drag, there whenever the pane is. It is last
+   in the page, so Tab goes from the list straight to the details and
+   reaches it after them, as a split view's divider on the Mac is no stop
+   between its two panes (review of Batch 13). Its order puts it back
+   between them on screen. */
+#detail, #detail-none { order: 2; }
+#divider {
+  order: 1;
+  flex: none;
+  position: relative;
+  width: 1px;
+  background: var(--control-line);
+  cursor: col-resize;
+  touch-action: none;
+}
+#divider::before { content: ""; position: absolute; inset: 0 -4px; }
+/* Under the pointer, while dragging and with the keyboard: a 2-pixel accent line, as Corillo's, drawn over the pane's edge so nothing moves. */
+#divider:hover, #divider.dragging, #divider:focus-visible { background: var(--accent); box-shadow: 1px 0 0 var(--accent); outline: none; }
+/* With the keyboard on it, a grip as well, on the middle of the line, so the
+   keys on it show at a glance and not only as a thicker line (Batch 11, G-15). */
+#divider:focus-visible::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 16px);
+  left: -2px;
+  width: 6px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+#body:not([data-pane]) > #divider { display: none; }
+/* Where the window leaves it no room to move (divider.ts), it doesn't look as if it can: no grip, no line under the pointer (F-27). */
+#divider[data-fixed] { cursor: default; }
+#divider[data-fixed]:hover:not(:focus-visible) { background: var(--control-line); box-shadow: none; }
+
+/* The notice (shell.ts, say): Corillo's, a dot that says how it went, then
+   the words; one that failed has a close button and stays until closed,
+   replaced, or a later change works. While a change waits for the tasks
+   file, a ring instead of the dot, until the answer takes its place. It sits in the list's corner, beside the pane, so it never
+   covers a task's details (as Corillo keeps its notices clear of its side
+   column); with no pane, the list is the window and so is its corner. It
+   floats over whatever is there, so a click goes through it to what is
+   under it, but for its close button. */
+#notice {
+  pointer-events: none;
+  position: fixed;
+  right: calc(anchor(--list right, 0px) + 16px);
+  bottom: 16px;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  max-width: min(480px, calc(anchor-size(--list width, 100vw) - 32px));
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--chrome-line);
+  border-radius: 8px;
+  background: var(--page);
+  box-shadow: var(--menu-shadow);
+  color: var(--ink);
+  font: 13px/16px var(--ui);
+}
+#notice:empty { display: none; }
+/* With Increase contrast, its edge as a control's: 4.5:1 or more on the list and the pane (Batch 15, item 2). */
+@media (prefers-contrast: more) { #notice { border-color: var(--control-line); } }
+/* In a small window (Batch 13, item 3; L-2, and its review's R-2): where the
+   list beside an open task is too narrow to hold a notice in two lines
+   (divider.ts, NOTICE_LIST: windows 560 to 632 wide with the divider where
+   it starts, or any window with it dragged far left), the notice sits in
+   the details' bottom corner instead: over the foot of the details, never
+   over their row of actions at the top, and never over the list, so never
+   over the row it is about. The details keep room at their end to scroll
+   clear of it, as the list does (#view::after).
+   At every other size, the list's corner, as above. */
+#detail { anchor-name: --pane; }
+#body[data-narrow-list] ~ #notice {
+  right: 16px;
+  max-width: min(480px, calc(anchor-size(--pane width, 100vw) - 32px));
+}
+#body[data-narrow-list] > #detail::after { content: ""; display: block; height: var(--notice-room, 66px); }
+.notice-dot { width: 8px; height: 8px; margin-right: 12px; border-radius: 50%; background: var(--accent); }
+#notice[data-how="failed"] .notice-dot { background: var(--warning-ink); }
+#notice[data-how="waiting"] .notice-dot { border: 2px solid var(--ink-soft); background: transparent; }
+.notice-words { overflow-wrap: anywhere; }
+.notice-close {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.notice-close:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.notice-close:active:not(:disabled) { background: var(--pressed); }
+/* Undo, on a notice about a change Command-Z would take back (Batch 12,
+   item 3): a button of the window's family, in the small size, after the
+   words, as Corillo's notices hold theirs. It takes the click; the rest of
+   the notice still lets clicks through. The words give it room as they wrap,
+   so the notice stays in the list's corner at every width. */
+.notice-undo { pointer-events: auto; height: 24px; margin-left: 12px; }
+/* Its word, from shell.ts: drawn here, so it isn't text in the notice's words. */
+.notice-undo::before { content: attr(data-label); }

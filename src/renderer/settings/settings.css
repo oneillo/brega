@@ -1,0 +1,100 @@
+/* Settings, in a window of its own (settings.html, src/main/settings.ts).
+   One setting, named over its value as the open task's settings are
+   (edit.css), with Choose beside the value. Tokens and scales are the
+   shell's, so it follows View > Appearance and Increase contrast as the
+   main window does. */
+
+/* The page as a whole: none of the main window's frame. As tall as its
+   words, so the window can be sized to them (src/main/settings.ts; Batch 25, F-27). */
+html:has(> body.settings-window) { height: auto; }
+body.settings-window { display: block; height: auto; }
+
+.settings { padding: 24px; }
+.settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+}
+.settings-label { grid-column: 1 / -1; color: var(--ink-soft); font: 600 12px/16px var(--ui); }
+.settings-value { min-width: 0; color: var(--ink); font: 400 13px/16px var(--ui); overflow-wrap: anywhere; }
+.settings-note, .settings-refused { grid-column: 1 / -1; margin: 0; font: 400 12px/16px var(--ui); }
+.settings-note { color: var(--ink-soft); }
+.settings-refused { margin-top: 8px; color: var(--warning-ink); }
+.settings-refused[hidden] { display: none; }
+
+/* The Reminders part (Batch 33): its name, then a row for each list, its
+   name beside a menu, then the line about sharing. A menu and the new
+   list's name box take the same place and height, so the window keeps its
+   size while he types a name. Fields as the open task's (edit.css). */
+.settings-part {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 24px;
+}
+.settings-part h2 { margin: 0; }
+.settings-list-row { display: contents; }
+.settings-list-label { color: var(--ink); font: 400 13px/16px var(--ui); }
+.settings-part select, .settings-part input {
+  min-width: 0;
+  height: 28px;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--ink);
+  font: 13px/16px var(--ui);
+}
+.settings-part input { flex: 1 1 auto; padding: 0 8px; }
+/* Its own arrow, as the open task's menus have. A long name ends in "…". */
+.settings-part select {
+  width: 100%;
+  padding: 0 24px 0 8px;
+  appearance: none;
+  background: var(--page) var(--select-arrow) no-repeat right 9px center / 7px 4px;
+  text-overflow: ellipsis;
+}
+.settings-part select:disabled { color: var(--ink-soft); }
+.settings-new-list { display: flex; gap: 8px; min-width: 0; margin: 0; }
+.settings-part [hidden] { display: none !important; }
+.settings-part .settings-note { margin-top: 4px; }
+.settings-part .settings-refused { margin-top: 0; }
+
+/* The hand-offs row (Batch 38): its name, then what the switch does beside
+   the switch, then one line saying who starts them on this Mac. The switch
+   is a Mac's: a pill whose knob slides right and fills with the accent when
+   on. Off, its track is a button's fill with the controls' edge, so it reads
+   as a control on the page (3:1); greyed, the faint edge and muted knob, as
+   a greyed button has. */
+.settings-scheduler { grid-template-columns: minmax(0, 1fr) auto; }
+.settings-switch {
+  position: relative;
+  width: 32px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--button-pressed);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.settings-switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--page);
+  box-shadow: 0 0 0 1px var(--control-line);
+  transition: transform 120ms ease;
+}
+.settings-switch[aria-checked="true"] { border-color: var(--accent); background: var(--accent); }
+.settings-switch[aria-checked="true"]::after { transform: translateX(16px); box-shadow: none; background: var(--on-accent); }
+.settings-switch:hover:not(:disabled) { background: var(--button-pressed); }
+.settings-switch[aria-checked="true"]:hover:not(:disabled) { border-color: var(--accent-strong); background: var(--accent-strong); }
+.settings-switch:disabled { border-color: var(--chrome-line); background: var(--button); }
+.settings-switch:disabled::after { background: var(--chrome-line); box-shadow: none; }
+.settings-switch[aria-checked="true"]:disabled { border-color: var(--accent-line); background: var(--accent-tint); }
+@media (prefers-reduced-motion: reduce) { .settings-switch, .settings-switch::after { transition: none; } }

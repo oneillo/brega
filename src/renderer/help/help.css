@@ -1,0 +1,93 @@
+/* Help, in a window of its own (help.html, src/main/help.ts). Its reading
+   look is Corillo's help page (by the same author, MIT): a 600-pixel column,
+   14-pixel text, a soft lead line. Tokens are the shell's, so it follows
+   View > Appearance as the main window does. */
+
+/* The page scrolls as a whole: none of the main window's frame. */
+body.help-window { display: block; height: auto; min-height: 100%; }
+
+.help-body {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 32px 32px 48px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.help-body h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; }
+.help-body h2 { margin: 28px 0 4px; font-size: 15px; }
+.help-body p, .help-body ol, .help-body ul { margin: 0 0 8px; }
+.help-body ol, .help-body ul { padding-left: 1.4em; }
+.help-body li { margin-bottom: 4px; }
+.help-lead { color: var(--ink-soft); font-size: 15px; }
+.help-body code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ground);
+  font: 12px var(--mono);
+  overflow-wrap: anywhere;
+}
+.help-body kbd {
+  padding: 0 6px;
+  border: 1px solid var(--chrome-line);
+  border-radius: 4px;
+  background: var(--panel);
+  font: 600 12px var(--ui);
+}
+
+/* How the pieces fit: boxes on the page's own surfaces, the file in the accent's tint. */
+.help-diagram { margin: 16px 0; }
+.help-diagram svg { display: block; width: 100%; height: auto; }
+.help-diagram-box { fill: var(--panel); stroke: var(--chrome-line); }
+.help-diagram-store { fill: var(--accent-tint); stroke: var(--accent-line); }
+/* With Increase contrast, the key chips' edges and the drawing's boxes as the main window's edges: 4.5:1 or more (Batch 15, review R-3). */
+@media (prefers-contrast: more) {
+  .help-body kbd { border-color: var(--control-line); }
+  .help-diagram-box { stroke: var(--control-line); }
+  .help-diagram-store { stroke: var(--accent); }
+}
+.help-diagram-line { stroke: var(--ink-soft); stroke-width: 1.5; }
+.help-diagram-head { fill: var(--ink-soft); }
+.help-diagram svg text { font-family: var(--ui); }
+.help-diagram-who { fill: var(--ink-soft); font-size: 12px; }
+.help-diagram-name { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.help-diagram-note { fill: var(--ink-soft); font-size: 11px; }
+
+/* The contents (Batch 10, F-31): the parts in two short columns, in the
+   accent and underlined, as Corillo's links are (by the same author, MIT): a
+   1-pixel line a little under the words (Batch 27, S-20). */
+.help-contents { margin: 16px 0 8px; }
+.help-contents ul { columns: 2; column-gap: 24px; list-style: none; margin: 0; padding: 0; }
+.help-contents li { margin: 0 0 4px; break-inside: avoid; }
+.help-contents a { color: var(--accent-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+.help-body h2 { scroll-margin-top: 16px; }
+
+/* Keys (Batch 12, item 4): a table of two columns, the key on the left and
+   what it does on the right, a line under each row, as Corillo's Keyboard
+   shortcuts page (by the same author, MIT): 13-pixel words, 6 by 8 around each
+   cell, the lines in --chrome-line. It is a list underneath (page.ts), so
+   the rows share their columns through a subgrid. The key column is 45% of
+   the page, where a row of three keys wraps between them, in every group's
+   list alike, so the columns line up down the whole part.
+
+   Each group has a subheading over it saying what its keys act on (Batch 27,
+   S-15), in the look of the heading over Corillo's own table of keys: 12
+   pixels, bold, in the soft ink, its words where the keys' words start. */
+.help-body h3 { margin: 16px 0 0; padding: 0 8px; color: var(--ink-soft); font-size: 12px; font-weight: 600; line-height: 1.6; }
+.help-body .help-keys {
+  display: grid;
+  grid-template-columns: minmax(min-content, 45%) 1fr;
+  margin: 4px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--chrome-line);
+  list-style: none;
+  font-size: 13px;
+}
+.help-body .help-keys li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+  border-bottom: 1px solid var(--chrome-line);
+}
+.help-body .help-keys li > span { padding: 6px 8px; }
+.help-keys kbd { white-space: nowrap; }
