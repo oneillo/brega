@@ -1,14 +1,13 @@
-// Test and trial runs (TASKS_HIDDEN=1) happen while you use the Mac, so
+// Test and trial runs (test-settings.ts, "hidden") happen while you use the Mac, so
 // they must never take its focus: no Dock icon, no window on screen, no app
 // brought to the front, no question asked, and nothing opened in another
 // app. A test that wants to see one of these replaces it with its own
 // stand-in. Adapted from Corillo's src/main/quiet.ts.
 import { app, BrowserWindow, dialog, shell } from "electron";
+import { testSetting } from "../test-settings.ts";
 
-/** The environment variable that runs the app hidden, for tests and trial runs. */
-export const HIDDEN_ENV = "TASKS_HIDDEN";
-
-export const isHidden = (env: NodeJS.ProcessEnv = process.env) => env[HIDDEN_ENV] === "1";
+/** Whether a test or a trial run asked for a hidden app. Never in the app people install. */
+export const isHidden = (env: NodeJS.ProcessEnv = process.env) => testSetting(env, "hidden") === "1";
 
 export function keepQuiet(): void {
   // An accessory app has no Dock icon and isn't brought to the front.

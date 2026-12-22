@@ -57,7 +57,7 @@ test("F-2: in Review, a finished task's details offer its row's Looks good and R
   assert.equal(store.getTask(YOU, ids.desks!).status, "done");
   await page.locator(`#view .row[data-task-id='${ids.desks}']`).waitFor({ state: "detached", timeout: 5_000 });
 
-  // Reopen in the details: back on his list, his, with Writer suggested, as from the row.
+  // Reopen in the details: back on the person's list, theirs, with Writer suggested, as from the row.
   await openTask(page, ids.intro!);
   await page.waitForSelector("#detail .task-actions .review-reopen");
   await page.click("#detail .task-actions .review-reopen");

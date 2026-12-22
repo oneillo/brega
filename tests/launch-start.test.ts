@@ -383,7 +383,7 @@ test("a hand-off whose work folder would be the home folder doesn't start: its t
   }
   const now = store.getTask(window, task.id);
   assert.deepEqual([now.status, now.who, now.handoffAt], ["open", null, null], "back with you");
-  assert.match(store.trail(window, task.id).at(-1)!.text, /back with you \(hand-offs need a work-folder file naming a folder inside your home folder\)\.$/);
+  assert.match(store.trail(window, task.id).at(-1)!.text, /back with you \(choose where sessions work first, in Brega's Settings\)\.$/);
   assert.equal(stand.rexState().panes.length, 0, "nothing opened in Rex");
   assert.deepEqual(stand.claudeCalls(), []);
   // You, watching: it starts there, as before.

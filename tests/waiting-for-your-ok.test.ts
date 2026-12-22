@@ -272,7 +272,7 @@ test("in the window: Review shows it with who made it and Dismiss; its details s
   // Said once, under the row of actions, and not again in the box (Batch 10, F-17).
   assert.deepEqual(detail.says, ["Waiting for your OK", "No agent can start on it until you approve it below."]);
   assert.equal(detail.boxSays, null);
-  assert.match(detail.made ?? "", /^Claude made it in a hand-off nobody watched, today, \d{1,2}:\d{2}\s?[AP]M\.$/);
+  assert.match(detail.made ?? "", /^Claude made it in a run nobody watched, today, \d{1,2}:\d{2}\s?[AP]M\.$/);
   assert.equal(detail.madeAt, s.wire.createdAt);
   // In plain words, no session or task numbers (Batch 25, F-26).
   assert.equal(detail.startedFor, "Claude was working on Sort the inbox");
@@ -412,8 +412,11 @@ test("Dismiss works from the keys on the row and never opens the task; Approve w
   await waitForWaiting(page, (rows) => !rows.some((r) => r.id === gift.id), "the dismissed task to leave Review");
   assert.equal(await page.locator("#detail").isHidden(), true, "the keys pressed the button, not the row");
 
-  // Return on a row opens it, and Return on its Approve approves it.
+  // Return on a row opens it, and Return on its Approve approves it. The keys
+  // landed on this row when Dismiss took the other away: past the moment they
+  // settle there, when Return does nothing (B40-1).
   await page.focus(`.row[data-task-id='${s.wire.id}']`);
+  await page.waitForTimeout(600);
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.querySelector("#detail-facts dd[data-fact='id']")?.textContent === "T-2");
   await page.focus("#detail .waiting-approve");

@@ -66,7 +66,7 @@ import { nextWeek } from "../edit/days.ts";
 import { typing } from "../edit/dom.ts";
 import { installedEdits } from "../edit/edits.ts";
 import { focusDefer, leaveSearch } from "../edit/index.ts";
-import { arrowStops, arrowTo, keysBack, keysToRow, listGap, listStop, toStop, WHOSE_KEY, type KeysWere } from "../lists/index.ts";
+import { arrowStops, arrowTo, keysBack, keysBackIfLost, keysToRow, listGap, listStop, toStop, WHOSE_KEY, type KeysWere } from "../lists/index.ts";
 import type { Shell } from "../shell/shell.ts";
 import { firstAction, startOff } from "../start/index.ts";
 import { SETTLE_MS } from "../waiting/index.ts";
@@ -367,6 +367,8 @@ export function installKeys(shell: Shell): void {
       const nowhere = keysNowhere();
       showList(command);
       if (nowhere) keysBack(shell, null);
+      // From a task's details: the task may close with the new list, and the keys then land in it (B40-4).
+      else keysBackIfLost(shell);
       return;
     }
     const edits = installedEdits();

@@ -16,23 +16,24 @@ import { readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { helperRoute, openBridge, REQUEST_FOLDER_PREFIX } from "../src/reminders/bridge.ts";
-import { REMINDERS_HELPER_ENV, RemindersError } from "../src/reminders/types.ts";
+import { RemindersError } from "../src/reminders/types.ts";
+import { TEST_ONLY } from "../src/test-settings.ts";
 import { scratchFolder } from "./helpers/scratch.ts";
 
 const TESTS = import.meta.dirname;
 const THIS = "reminders-guard.test.ts";
 
-const refusedUnderTest = (e: unknown) => e instanceof RemindersError && e.code === "failed" && e.message.includes(`A test must set ${REMINDERS_HELPER_ENV} to a stand-in`);
+const refusedUnderTest = (e: unknown) => e instanceof RemindersError && e.code === "failed" && e.message.includes(`A test must set ${TEST_ONLY.remindersHelper} to a stand-in`);
 
 test("under the test runner, the bridge's only way out is a stand-in: without one it refuses", () => {
-  assert.deepEqual(helperRoute({ [REMINDERS_HELPER_ENV]: "/some/stand-in" }), { kind: "stand-in", program: "/some/stand-in" });
+  assert.deepEqual(helperRoute({ [TEST_ONLY.remindersHelper]: "/some/stand-in" }), { kind: "stand-in", program: "/some/stand-in" });
   assert.throws(() => helperRoute({}), refusedUnderTest, "an environment with no runner's mark: the runner's own mark still counts");
-  assert.throws(() => helperRoute({ ...process.env, [REMINDERS_HELPER_ENV]: "" }), refusedUnderTest);
+  assert.throws(() => helperRoute({ ...process.env, [TEST_ONLY.remindersHelper]: "" }), refusedUnderTest);
 });
 
 test("every call on a bridge with no stand-in refuses, and starts nothing", async (t) => {
   const data = scratchFolder(t);
-  const bridge = openBridge(data, { ...process.env, [REMINDERS_HELPER_ENV]: undefined });
+  const bridge = openBridge(data, { ...process.env, [TEST_ONLY.remindersHelper]: undefined });
   const folders = () => readdirSync(tmpdir()).filter((f) => f.startsWith(REQUEST_FOLDER_PREFIX));
   const before = folders();
   const calls: Promise<unknown>[] = [

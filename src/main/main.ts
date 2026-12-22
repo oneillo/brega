@@ -1,15 +1,18 @@
 // The app's main process: it opens the store, makes the window and answers
 // it (ipc.ts). The window itself never touches the store.
 //
-// TASKS_DATA_DIR points it at a throwaway data folder (tests, trial runs),
-// and TASKS_HIDDEN=1 keeps it off the screen and away from the Mac's focus
-// (quiet.ts). Electron's own files (its caches, and view.json with View >
-// Appearance, appearance.ts) go in a folder inside the data folder, so they
-// never depend on the app's name either, and a test's stay in its throwaway one.
+// Tests and trial runs point it at a throwaway data folder and keep it off
+// the screen and away from the Mac's focus (test-settings.ts, quiet.ts); the
+// app people install takes neither setting, and stops, with no window, when
+// told another data folder (refused-settings.ts). Electron's own files (its caches,
+// and view.json with View > Appearance, appearance.ts) go in a folder inside
+// the data folder, so they never depend on the app's name either, and a
+// test's stay in its throwaway one.
 import { app, BrowserWindow, dialog, session, type IpcMainInvokeEvent } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { APP_NAME } from "../name.ts";
+import { refusedFolder } from "../refused-settings.ts";
 import { dataFolder, databaseFile, openStore, StoreError, type Store } from "../store/index.ts";
 import { CHANNELS, type WindowCommand } from "../window/contract.ts";
 import { applyAppearance, pageColour } from "./appearance.ts";
@@ -20,6 +23,15 @@ import { installMenu } from "./menu.ts";
 import { isHidden, keepQuiet } from "./quiet.ts";
 import { answerSettings } from "./settings.ts";
 import { installShortcut } from "./shortcut.ts";
+
+// Told to use another data folder, which the app people install doesn't take:
+// it ends here with one plain line, before its lock, any window or Dock icon,
+// and any file of its own, or a trial run would open the real tasks.
+const refused = refusedFolder(process.env);
+if (refused !== null) {
+  process.stderr.write(`${refused}\n`);
+  process.exit(2);
+}
 
 const hidden = isHidden();
 const folder = dataFolder();

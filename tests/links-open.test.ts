@@ -14,7 +14,8 @@ import { chmodSync, existsSync, mkdirSync, renameSync, rmSync, symlinkSync, writ
 import { join } from "node:path";
 import type { TestContext } from "node:test";
 import { approveTask } from "../src/store/approve.ts";
-import { CORILLO_APP, CORILLO_ENV, LINKS_HOME_ENV, linkPlaces, linksOf, openLink, shownPath, type LinkPlaces } from "../src/main/links.ts";
+import { CORILLO_APP, linkPlaces, linksOf, openLink, shownPath, type LinkPlaces } from "../src/main/links.ts";
+import { TEST_ONLY } from "../src/test-settings.ts";
 import { APP_NAME } from "../src/name.ts";
 import type { Store } from "../src/store/index.ts";
 import { standIns } from "./helpers/launch-standins.ts";
@@ -202,9 +203,9 @@ test("under the test runner, Corillo and ~ are only the test's own, and open onl
   const env = { HOME: "/Users/nobody", NODE_TEST_CONTEXT: "child" };
   assert.equal(linkPlaces(env).corillo, null, `not ${CORILLO_APP}, even where it is installed`);
   assert.equal(linkPlaces(env).home, null, "~ names nothing, so no test looks at the person's own files");
-  assert.equal(linkPlaces({ ...env, [LINKS_HOME_ENV]: corillo }).home, corillo);
-  assert.equal(linkPlaces({ ...env, [CORILLO_ENV]: corillo }).corillo, corillo);
-  assert.equal(linkPlaces({ ...env, [CORILLO_ENV]: join(corillo, "missing.app") }).corillo, null, "a Corillo that isn't there isn't used");
+  assert.equal(linkPlaces({ ...env, [TEST_ONLY.linksHome]: corillo }).home, corillo);
+  assert.equal(linkPlaces({ ...env, [TEST_ONLY.corillo]: corillo }).corillo, corillo);
+  assert.equal(linkPlaces({ ...env, [TEST_ONLY.corillo]: join(corillo, "missing.app") }).corillo, null, "a Corillo that isn't there isn't used");
   assert.throws(() => linkPlaces(env).open(), /stand-in for open/);
 });
 

@@ -172,7 +172,7 @@ test("going back to a day's copy at the old layout keeps the copy before the upd
   openStore(file).close();
   assert.deepEqual(readCopy(t, copy), { version: 7, titles: ["Morning task", "Added at 2pm"] });
 
-  // He goes back to that morning's daily copy, still at layout 7, and Brega opens it.
+  // You go back to that morning's daily copy, still at layout 7, and Brega opens it.
   for (const side of ["", "-wal", "-shm"]) rmSync(`${file}${side}`, { force: true });
   writeOld(file, 7, "Morning task");
   const store = openStore(file);

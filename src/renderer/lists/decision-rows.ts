@@ -1,9 +1,8 @@
-// The Decisions tab's list (Batch 36; spec, "Decisions: the calls only he
-// can make"): the open decisions in a group for each name, the group with
-// the oldest decision first, then "Closed this week". The lists (index.ts)
-// put these in #view and give them the keys every list has: the arrows,
-// Return, Escape, Left to a group's name, one Tab stop. The opened decision
-// is src/renderer/decisions/.
+// The Decisions tab's list (Batch 36; spec, "Decisions"): the open decisions in
+// a group for each name, the group with the oldest decision first, then "Closed
+// this week". The lists (index.ts) put these in #view and give them the keys
+// every list has: the arrows, Return, Escape, Left to a group's name, one Tab
+// stop. The opened decision is src/renderer/decisions/.
 //
 // What the lists count on, so keep it:
 // - Each group is <section class="group" data-group="decision:<name's key>">
@@ -11,7 +10,7 @@
 //   that opens and closes it, and its rows in <ol class="rows">.
 // - Each row is <li class="row row-decision" data-decision-id="<id>">, with
 //   aria-selected and aria-current on the one open in the pane. It has no
-//   box to tick and can't be dragged: only his click on its answer buttons,
+//   box to tick and can't be dragged: only your click on its answer buttons,
 //   opened, answers it.
 //
 // Every word an agent wrote goes in as text (textContent), never as HTML.
@@ -31,16 +30,16 @@ export const nameGroup = (key: string) => `decision:${key}`;
 export const isDecisionGroup = (key: string) => key === DECIDED || key.startsWith("decision:");
 
 /**
- * Which of the tab's groups he closed (a name's) or opened ("Closed this
+ * Which of the tab's groups you closed (a name's) or opened ("Closed this
  * week"). The names' groups start open; "Closed this week" starts closed, a
- * line he opens when he wants it. Kept while the window is open.
+ * line you open when you want it. Kept while the window is open.
  */
 const toggled = new Set<string>();
 
 /** Whether a group of the tab is open now. */
 export const decisionGroupOpen = (key: string) => (key === DECIDED ? toggled.has(key) : !toggled.has(key));
 
-/** Open or close a group of the tab, at his click. */
+/** Open or close a group of the tab, at your click. */
 export function setDecisionGroupOpen(key: string, open: boolean): void {
   if ((key === DECIDED) === open) toggled.add(key);
   else toggled.delete(key);

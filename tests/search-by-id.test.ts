@@ -1,5 +1,5 @@
-// Search finds a task by its ID (feedback 2026-11-22: an agent told him a
-// task was "T-43", and searching for "T-43" found nothing). The ID as agents
+// Search finds a task by its ID (feedback 2026-11-22: an agent told the person
+// a task was "T-43", and searching for "T-43" found nothing). The ID as agents
 // write it, in small letters, or as a bare number all find it, first, in any
 // state; the tasks with those words in their title or notes follow.
 import test from "node:test";

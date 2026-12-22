@@ -6,7 +6,7 @@
 // checks (src/main/reminder-lists.ts), and only once the person has clicked
 // or pressed a key in this window: a pick from the page's script alone, as
 // it loads, never reaches macOS's access prompt. The hand-offs switch sends
-// only on or off, and only while his click or key press is in effect.
+// only on or off, and only while the person's click or key press is in effect.
 import { contextBridge, ipcRenderer } from "electron";
 import type { ListRole } from "../reminders/types.ts";
 import {
@@ -31,7 +31,7 @@ const byHisHand = () => navigator.userActivation?.isActive === true;
 /**
  * Whether the person has clicked or pressed a key in this window since it
  * opened. A menu's pick can come long after the click that opened it (the
- * Mac's menu stays open while he reads it), so a pick asks only this.
+ * Mac's menu stays open while the person reads it), so a pick asks only this.
  */
 const touchedByHim = () => navigator.userActivation?.hasBeenActive === true;
 
@@ -48,7 +48,7 @@ const api: SettingsApi = {
     return { ...(await api.reminders()), message: LIST_NOT_CLICKED };
   },
   scheduler: () => ipcRenderer.invoke(SETTINGS_CHANNELS.scheduler),
-  // Brega's own scheduler runs as him every 30 minutes: only his own click or key press switches it (Batch 38).
+  // Brega's own scheduler runs as the person every 30 minutes: only their own click or key press switches it (Batch 38).
   async switchScheduler(on: boolean): Promise<SchedulerShown> {
     if (byHisHand()) return ipcRenderer.invoke(SETTINGS_CHANNELS.switchScheduler, on === true);
     return { ...(await api.scheduler()), message: SCHEDULER_NOT_CLICKED };

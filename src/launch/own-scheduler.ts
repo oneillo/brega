@@ -24,12 +24,12 @@
 // Where it lives, what loads it and which app it runs never come from the
 // environment in the installed app: the person's own home folder as the Mac
 // records it, /bin/launchctl, and /Applications/Brega.app (ownPlaces). Only
-// under the test runner may HOME, LAUNCHCTL_ENV and TASKS_APPS_DIR point
-// them elsewhere (Batch 38 review, B38-S4).
+// under the test runner may HOME and two test settings (test-settings.ts) point
+// them elsewhere (Batch 38 review, B38-S4), and never in the app people install.
 //
 // Under the test runner nothing here reads or writes the person's own
 // ~/Library/LaunchAgents (only a made-up HOME a test sets), and launchctl is
-// only ever the stand-in a test names in LAUNCHCTL_ENV.
+// only ever the stand-in a test names.
 
 import { spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -37,6 +37,7 @@ import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { appParts, installedApp } from "../install/places.ts";
 import { APP_NAME, COMMAND } from "../name.ts";
+import { mustSet, testSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 import { heartbeatRunsHandoffs, otherRanLately, ownFile, ownOn, ownSchedulerHome, OWN_LABEL, OWN_RUN_ENV } from "./scheduler.ts";
 
@@ -47,8 +48,6 @@ export { heartbeatRunsHandoffs, otherRanLately, OWN_LABEL, OWN_RUN_ENV, ownFile,
 
 /** How often it runs, in seconds: every 30 minutes, as the heartbeat's job does. */
 export const OWN_INTERVAL = 1800;
-/** A stand-in for launchctl. Under the test runner it must be set before launchctl is ever run. */
-export const LAUNCHCTL_ENV = "TASKS_LAUNCHCTL";
 /** The Mac's own launchctl. */
 const LAUNCHCTL = "/bin/launchctl";
 /** How long its run waits for an app that isn't there before it removes itself, in seconds. */
@@ -72,7 +71,7 @@ export interface OwnPlaces {
  * never from the environment: the home folder as the Mac records it,
  * /bin/launchctl, and /Applications. A program that starts the app with
  * other settings can't steer what the switch runs or writes. Under the test
- * runner, HOME, LAUNCHCTL_ENV and TASKS_APPS_DIR, so no test reaches the real ones.
+ * runner, HOME and the test's settings, so no test reaches the real ones.
  */
 export function ownPlaces(env: NodeJS.ProcessEnv, testing: boolean = underTest(env)): OwnPlaces {
   if (!testing) return { home: ownSchedulerHome(env, false), launchctl: LAUNCHCTL, command: appParts(join("/Applications", `${APP_NAME}.app`)).command };
@@ -82,7 +81,7 @@ export function ownPlaces(env: NodeJS.ProcessEnv, testing: boolean = underTest(e
   } catch {
     // No Applications folder named: no app.
   }
-  return { home: ownSchedulerHome(env, true), launchctl: env[LAUNCHCTL_ENV] || null, command };
+  return { home: ownSchedulerHome(env, true), launchctl: testSetting(env, "launchctl") || null, command };
 }
 
 /** The home folder the launch agent lives under. */
@@ -94,7 +93,7 @@ export const ownAppCommand = (env: NodeJS.ProcessEnv): string | null => ownPlace
 /** launchctl: the Mac's own, or under the test runner only a test's stand-in. */
 export function launchctl(env: NodeJS.ProcessEnv = process.env): string {
   const program = ownPlaces(env).launchctl;
-  if (program === null) throw new OwnSchedulerError(`A test must set ${LAUNCHCTL_ENV} to a stand-in.`);
+  if (program === null) throw new OwnSchedulerError(mustSet("launchctl", "a stand-in"));
   return program;
 }
 

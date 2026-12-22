@@ -1,9 +1,9 @@
-// His answer to a decision, through the window's own door (Batch 36;
-// src/store/decide.ts): an option or his thoughts only, change and Undo
+// The person's answer to a decision, through the window's own door (Batch 36;
+// src/store/decide.ts): an option or their thoughts only, change and Undo
 // until an agent reads it, refused after; refused once when the agent
 // replaced the words since the window showed them; one line on the named
-// task's trail with the decision's ID and his words only. Throwaway data
-// folder, the store's clock moved by hand.
+// task's trail with the decision's ID and the person's words only. Throwaway
+// data folder, the store's clock moved by hand.
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { askDecision, changeDecision, closeDecision, listDecisions } from "../src/store/decisions.ts";
@@ -130,7 +130,7 @@ test("replaced while he reads it: his click is refused once, then the new words 
   const shown = decisionWithTrail(s.store, window, d.id)!.decision;
   assert.equal(shown.question, "Buy the cheaper desk?");
   assert.equal(shown.wordsAt, replaced.wordsAt);
-  // A confirm doesn't change what he read.
+  // A confirm doesn't change what the person read.
   changeDecision(s.store, ownSession, newOwnSessionKey(), false, d.id, { op: "confirm", why: "Still." });
   assert.equal(answerDecision(s.store, window, d.id, { option: 0, words: "" }, shown.wordsAt).state, "answered");
 });

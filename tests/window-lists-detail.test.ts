@@ -128,7 +128,7 @@ test("the details say when a hand-off starts, that it waits for your OK, and whe
   await waitForScreen(page, (s) => s.tab === "review", "Review");
   const waiting = await openDetail(page, ids.waiting!);
   assert.equal(waiting.state, "Waiting for your OK");
-  assert.match(waiting.waiting ?? "", /^Claude made it in a session nobody watched/);
+  assert.match(waiting.waiting ?? "", /^Claude made it in a run nobody watched/);
   assert.match(waiting.facts.made!, /^made today, .+ by Claude$/);
   assert.equal(waiting.trail[0]?.who, "Claude");
 

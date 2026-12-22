@@ -6,15 +6,14 @@
 // When the app runs hidden (tests, trial runs) the keys are never taken from
 // macOS: a test would take them from your own copy of the app. A
 // stand-in takes their place, which a test presses with
-// app.emit(PRESS_EVENT), and which refuses them when KEYS_TAKEN_ENV is "1".
+// app.emit(PRESS_EVENT), and which refuses them when a test says another app has them.
 import { app, BrowserWindow, globalShortcut, type WebContents } from "electron";
 import { QUICK_ADD_KEYS } from "../renderer/keys/table.ts";
+import { testSetting } from "../test-settings.ts";
 import type { WindowCommand } from "../window/contract.ts";
 
 /** Hidden runs only: the app event that stands for pressing the keys. */
 export const PRESS_EVENT = "tasks-test:press-quick-add-keys";
-/** Hidden runs only: "1" makes the stand-in refuse the keys, as if another app had them. */
-export const KEYS_TAKEN_ENV = "TASKS_TEST_KEYS_TAKEN";
 
 export interface ShortcutOptions {
   hidden: boolean;
@@ -59,7 +58,7 @@ function standIn(): Keys {
   let pressed: (() => void) | null = null;
   return {
     register(_accelerator, press) {
-      if (process.env[KEYS_TAKEN_ENV] === "1") return false;
+      if (testSetting(process.env, "keysTaken") === "1") return false;
       pressed = press;
       events.on(PRESS_EVENT, press);
       return true;

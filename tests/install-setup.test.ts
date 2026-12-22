@@ -389,7 +389,7 @@ test("B39-7: setup leaves a connector called tasks that isn't Brega's, registers
   assert.ok(!ran.stderr.includes("made-up"), "nothing of its settings but what it runs is said");
   assert.equal(readlinkSync(places.link), places.installed.command);
 
-  // He removes it by hand, as it says: setup then registers Brega's.
+  // You remove it by hand, as it says: setup then registers Brega's.
   runWith(places, places.claude, ["mcp", "remove", "tasks", "--scope", "user"]);
   const again = runWith(places, places.installed.setup);
   assert.equal(again.status, 0, again.stderr);

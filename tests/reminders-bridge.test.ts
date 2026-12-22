@@ -1,8 +1,8 @@
 // Batch 33, item 1: the bridge to Reminders, against the stand-in helper
 // (tests/helpers/reminders-standin.ts), never the real one. What it can do
-// (list his lists, make one, add, read the open ones, change, delete, read
-// access without asking), the fence (a role, never an ID; only the lists the
-// lists file names), the checks on what goes in, and clean errors when the
+// (list the person's lists, make one, add, read the open ones, change, delete,
+// read access without asking), the fence (a role, never an ID; only the lists
+// the lists file names), the checks on what goes in, and clean errors when the
 // helper doesn't answer, answers nonsense or hangs.
 //
 // The way the real helper is started, through `open`, is tested with a
@@ -326,7 +326,7 @@ test("the helper itself (which no test runs) reads the lists file only from Breg
   assert.ok(!/request\["listsFile"\]/.test(swift), "no path is taken from a request");
   assert.ok(swift.includes(`let listsFileName = "${REMINDER_LISTS_FILE}"`), "the same file name as REMINDER_LISTS_FILE");
   assert.ok(swift.includes(`let ownIDEnd = "${HELPER_ID.slice(APP_ID.length)}"`), "Brega's ID is the helper's without its end");
-  // Application Support in his home, as dataFolder() in src/store/index.ts has it outside tests.
+  // Application Support in the person's home, as dataFolder() in src/store/index.ts has it outside tests.
   assert.ok(swift.includes('.appendingPathComponent("Application Support", isDirectory: true)'));
 });
 

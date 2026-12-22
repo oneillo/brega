@@ -334,17 +334,17 @@ export const SCHEMA_STEPS: readonly string[] = [
   INSERT INTO opened (task_id) SELECT id FROM tasks;
   `,
   // 10: reminders agents add to Apple Reminders (Batch 34; src/store/reminders.ts).
-  // - waiting_reminders: one a run nobody watched added, until he approves
-  //   it (it goes to Reminders and the row goes) or dismisses it (the row
-  //   goes; the window's Undo puts it back under the same number). Only a
+  // - waiting_reminders: one a run nobody watched added, until the person
+  //   approves it (it goes to Reminders and the row goes) or dismisses it (the
+  //   row goes; the window's Undo puts it back under the same number). Only a
   //   session nobody watched makes one, for the task it was started for.
   //   Its list, session, task and when it was made are set once.
   // - reminder_records: which session put which reminder straight into
   //   Reminders, so that session alone may change or delete it for 15
   //   minutes. No title, no note. Dropped once its 15 minutes are up.
   // - reminder_counts: how many reminders each session added, for the cap.
-  //   No words. Dropped once the session has ended (or, for a session he
-  //   started himself, a day after its last one).
+  //   No words. Dropped once the session has ended (or, for a session the
+  //   person started themselves, a day after its last one).
   `
   CREATE TABLE waiting_reminders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -386,16 +386,18 @@ export const SCHEMA_STEPS: readonly string[] = [
     last_at TEXT NOT NULL
   );
   `,
-  // 11: decisions, the calls only he can make (Batch 36; src/store/decisions.ts,
-  // and the window's door, src/store/decide.ts). Not tasks: their own numbers
-  // (D-1), their own trail. The rules, kept here whoever writes:
+  // 11: decisions, the calls only the person can make (Batch 36;
+  // src/store/decisions.ts, and the window's door, src/store/decide.ts). Not
+  // tasks: their own numbers (D-1), their own trail. The rules, kept here
+  // whoever writes:
   // - Nothing is removed: not a decision, not a line of its trail, and no
   //   trail line is changed.
   // - Who asked, whether anyone watched, the session that asked, what it is
   //   for, the task it names and when it was asked are set once.
   // - A decision starts open, with no answer and no close. One a session
   //   nobody watched asked says so: a started session's record decides.
-  // - Only the window answers. Once an agent has read his answer, it stands:
+  // - Only the window answers (step 12 lets a session the person opened record
+  //   an answer too). Once an agent has read the person's answer, it stands:
   //   the answer and its reading are set for good.
   // - A closed decision is closed for good.
   `
@@ -507,10 +509,11 @@ export const SCHEMA_STEPS: readonly string[] = [
   WHEN OLD.state IS 'closed'
   BEGIN SELECT RAISE(ABORT, 'A closed decision stays as it is.'); END;
   `,
-  // 12: his answer through a session he opened (Batch 37; src/store/answer-session.ts).
-  // - An answer is his, from the window (answer_by_via 'window') or recorded
-  //   through a session (answer_through 'session', answer_by_via empty, and
-  //   the key of the connector process that recorded it).
+  // 12: the person's answer through a session they opened (Batch 37;
+  // src/store/answer-session.ts).
+  // - An answer is the person's, from the window (answer_by_via 'window') or
+  //   recorded through a session (answer_through 'session', answer_by_via
+  //   empty, and the key of the connector process that recorded it).
   // - Through a session: never for "Deletes your data", "Loosens a guard" or
   //   "New access to your accounts", never by the process that asked it,
   //   and never by one that replaced or confirmed it (its trail lines keep
@@ -848,7 +851,7 @@ function isDamaged(e: unknown): boolean {
  * Writes the copy before an update: the file as it is now, at its old
  * layout `version`. A copy already there at that same layout is kept: it is
  * the file as it was before the last update, and the file being opened now
- * is most likely a day's copy he went back to, which an update must not
+ * is most likely a day's copy you went back to, which an update must not
  * write over. It is replaced only when its layout differs, or it is missing
  * or unreadable. If the copy can't be written, nothing is upgraded and you
  * are told why; a damaged file is refused as any file that can't be opened.
@@ -934,7 +937,7 @@ export function withinRunLimit(db: DatabaseSync, actor: Actor, ending: boolean):
 /** How long a session may change or delete a reminder it added, in milliseconds. */
 export const REMINDER_WINDOW_MS = REMINDER_WINDOW_MINUTES * 60_000;
 
-/** How long the count of a session he started himself is kept after its last reminder. */
+/** How long the count of a session the person started themselves is kept after its last reminder. */
 export const OWN_COUNT_KEPT_MS = 24 * 60 * 60_000;
 
 /**
@@ -942,9 +945,9 @@ export const OWN_COUNT_KEPT_MS = 24 * 60 * 60_000;
  * store's clock): each short record of who added which reminder once its 15
  * minutes are up (or if it reads as added later than now: the clock went
  * back, so it fails closed), and each session's count once that session has
- * ended (a day after its last reminder, for a session he started himself,
- * whose end Brega can't see). Writes only when there is something to drop.
- * Call it outside a transaction: it takes its own turn.
+ * ended (a day after its last reminder, for a session the person started
+ * themselves, whose end Brega can't see). Writes only when there is something
+ * to drop. Call it outside a transaction: it takes its own turn.
  */
 export function sweepReminders(db: DatabaseSync, now: Moment): void {
   const cutoff = new Date(Date.parse(now) - REMINDER_WINDOW_MS).toISOString();

@@ -5,7 +5,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../src/cli/run.ts";
-import { INSTRUCTIONS } from "../src/connector/tools.ts";
 import { HELP_BODY } from "../src/renderer/help/page.ts";
 import { connect } from "./helpers/connector-client.ts";
 import { scratchFolder } from "./helpers/scratch.ts";
@@ -17,11 +16,11 @@ test("the connector has no tool or argument that opens anything, and tells agent
     assert.doesNotMatch(tool.name, /open|link|url|browse|launch|show/i, tool.name);
     for (const name of Object.keys(tool.inputSchema.properties)) assert.doesNotMatch(name, /open|link|url|path|app|browser/i, `${tool.name}.${name}`);
   }
-  assert.match(INSTRUCTIONS, /put its full path \(starting with \/ or ~\/\) or its https:\/\/ address on a line of its own in the notes/);
-  assert.match(INSTRUCTIONS, /when they click it\. No tool opens anything\./);
   for (const name of ["add_task", "change_task"]) {
     const notes = tools.find((tool) => tool.name === name)!.inputSchema.properties.notes!.description;
     assert.match(notes, /on a line of its own, as a full path \(starting with \/ or ~\/\) or an https:\/\/ address/, name);
+    // Said here and not in the instructions since Batch 41: the only two tools that write notes.
+    assert.match(notes, /when they click it\. No tool opens anything\./, name);
   }
 });
 

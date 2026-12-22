@@ -23,6 +23,7 @@
 import { dirname } from "node:path";
 import { createInterface } from "node:readline";
 import { APP_NAME } from "../name.ts";
+import { refusedFolder } from "../refused-settings.ts";
 import { openBridge } from "../reminders/bridge.ts";
 import { RemindersError } from "../reminders/types.ts";
 import { actorFromEnvironment } from "../store/actor.ts";
@@ -33,6 +34,14 @@ import { handleLine, type ToolOutcome } from "./protocol.ts";
 import { runTool, type Caller } from "./tools.ts";
 
 const log = (text: string) => process.stderr.write(`${APP_NAME.toLowerCase()} connector: ${text}\n`);
+
+// Told to use another data folder, which the app people install doesn't take:
+// it ends here with one plain line, or it would act on the real tasks.
+const refused = refusedFolder(process.env);
+if (refused !== null) {
+  log(refused);
+  process.exit(2);
+}
 
 /** Opened at the first tool call, kept open, closed when the session ends. */
 let store: Store | null = null;

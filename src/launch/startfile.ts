@@ -41,7 +41,7 @@ export interface StartFile {
   session: number;
   /** Its token: goes in claude's environment only. */
   token: string;
-  /** The data folder: the session's store, and claude's TASKS_DATA_DIR. */
+  /** The data folder: the session's store, and in a test the one claude is told of. */
   dataFolder: string;
   /** The claude command, and its arguments (no token among them). */
   claude: string;

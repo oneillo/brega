@@ -32,9 +32,12 @@ const shared = escape(REMINDERS_WORDS.rows.shared);
 const chooseList = escape(REMINDERS_WORDS.chooseList);
 /** Setup inside the installed app (src/install/places.ts, appParts). */
 const setup = `/Applications/${name}.app/Contents/Resources/app/bin/setup`;
-/** The nine reasons a decision may be his call, as the window shows them (src/store/types.ts, REASON_WORDS). */
+/** The nine reasons a decision may be the person's call, as the window shows them (src/store/types.ts, REASON_WORDS). */
 const reasonList = Object.values(REASON_WORDS).map((r) => escape(r.shown));
 const reasons = `${reasonList.slice(0, -1).join(", ")}, or ${reasonList.at(-1)}`;
+/** The three reasons only the window answers (src/store/answer-session.ts, WINDOW_ONLY_REASONS), by the names the window shows (B40-8). */
+export const WINDOW_ONLY_SHOWN = (["deletes_data", "loosens_guard", "account_access"] as const).map((r) => REASON_WORDS[r].shown);
+const windowOnly = WINDOW_ONLY_SHOWN.map((r) => `<strong>${escape(r)}</strong>`);
 
 /** A key from the window's table of keys (src/renderer/keys/table.ts), in words, as a <kbd>. */
 const key = (command: KeyCommand) => `<kbd>${escape(keyWords(ALL_KEYS.find((k) => k.command === command)!.accelerator))}</kbd>`;
@@ -232,7 +235,7 @@ ${part("help-decisions")}
   <li>Each has the question, why it's your call, what waits, two or three options, the agent's pick, and a short name for what it is for: its heading on the tab.</li>
   <li><strong>OK, go with this</strong> takes the pick, <strong>Choose this</strong> another option, and <strong>Send thoughts only</strong> none. Words in the box go with any of them. Undo is on the notice, and <strong>Change my answer</strong> stays until an agent reads it.</li>
   <li>An answer starts and approves nothing. A task the decision names gets its ID and your words on its trail.</li>
-  <li>Away from the Mac, answer in a session you opened: it records your words, marked <strong>through a session</strong>. Not one that asked it (a resumed one counts as new), one ${name} started, a relay's or the <code>${command}</code> command, nor for data, guard or account calls. A shell can get round a relay's mark. (A relay: a script that runs sessions one after another, unwatched.)</li>
+  <li>Away from the Mac, a session you opened records your answer, marked <strong>through a session</strong>. Not the asking session (resumed ones are new), one ${name} started, a relay's or the <code>${command}</code> command. Never for ${windowOnly.slice(0, -1).join(", ")} or ${windowOnly.at(-1)}. A shell can get round a relay's mark. (A relay: a script running sessions one after another, unwatched.)</li>
   <li><strong>Closed this week</strong> lists answered and withdrawn ones, who closed them and why, for ${LIMITS.decisionClosedDays} days. One its agent hasn't confirmed in ${LIMITS.decisionStaleDays} days says <strong>Not confirmed</strong>.</li>
   <li>At most ${LIMITS.decisionsPerSession} open from a session, ${LIMITS.decisionsPerName} per name, ${LIMITS.decisionsInAll} in all, ${LIMITS.decisionsPerHandoff} from a hand-off.</li>
 </ul>

@@ -82,13 +82,15 @@ function forgetTestApps(): void {
  * Package the app with scripts/package.mjs into a throwaway folder, now (it
  * takes about a second), and remove it after this file's last test, with
  * whatever macOS kept for a test copy that was launched (asTestApp). ./check
- * has built dist/ first.
+ * has built dist/ first. It is the test copy (--test-build), which takes the
+ * settings installPlaces points it with; the app people install takes none
+ * (tests/shipped-app.test.ts).
  */
 export function packageForThisFile(): AppParts {
   const out = mkdtempSync(join(tmpdir(), SCRATCH_PREFIX));
   after(() => rmSync(out, { recursive: true, force: true }));
   after(forgetTestApps);
-  const ran = spawnSync(process.execPath, [join(ROOT, "scripts", "package.mjs"), "--out", out], { encoding: "utf8", timeout: 120_000 });
+  const ran = spawnSync(process.execPath, [join(ROOT, "scripts", "package.mjs"), "--test-build", "--out", out], { encoding: "utf8", timeout: 120_000 });
   if (ran.status !== 0) throw new Error(`Packaging failed: ${ran.stderr}${ran.stdout}`);
   return appParts(join(out, `${APP_NAME}.app`));
 }

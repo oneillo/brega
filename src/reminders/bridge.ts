@@ -8,8 +8,8 @@
 //   its own child, so macOS sees the helper asking for access, not the
 //   session's terminal or Rex. The request and the answer go through two
 //   files in a private folder of their own, removed on every path.
-// - With TASKS_REMINDERS_HELPER set, it runs that program directly: the test
-//   stand-in (tests/helpers/reminders-standin.ts).
+// - With a test's stand-in set (test-settings.ts), it runs that program
+//   directly (tests/helpers/reminders-standin.ts).
 // - Under the test runner without it, it refuses, so no test can reach the
 //   real Reminders by forgetting the stand-in.
 //
@@ -26,12 +26,12 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { APP_ID, APP_NAME } from "../name.ts";
+import { mustSet, testSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 import { ownHelper } from "./place.ts";
 import {
   LIST_ROLES,
   READ_LIMIT,
-  REMINDERS_HELPER_ENV,
   RemindersError,
   readChosenLists,
   type Access,
@@ -51,7 +51,7 @@ export const OPEN = "/usr/bin/open";
 
 /**
  * How long the bridge waits for an answer: a little past the helper's own
- * limit (20 seconds, or 150 for macOS's question, which waits on him), so the
+ * limit (20 seconds, or 150 for macOS's question, which waits on you), so the
  * helper normally says why first.
  */
 export const WAIT_MS = 30_000;
@@ -81,14 +81,14 @@ export const NO_ACCESS = `${APP_NAME} has no access to Reminders. Turn it on in 
 export type HelperRoute = { kind: "stand-in"; program: string } | { kind: "app"; open: string; app: string };
 
 /**
- * The stand-in when TASKS_REMINDERS_HELPER is set; else, outside tests, the
+ * A test's stand-in when one is set; else, outside tests, the
  * helper inside this Brega.app, through `open`. Under the test runner with
  * no stand-in, it refuses: no test reaches the real helper.
  */
 export function helperRoute(env: NodeJS.ProcessEnv): HelperRoute {
-  const program = env[REMINDERS_HELPER_ENV];
+  const program = testSetting(env, "remindersHelper");
   if (program) return { kind: "stand-in", program };
-  if (underTest(env)) throw fail("failed", `A test must set ${REMINDERS_HELPER_ENV} to a stand-in for ${APP_NAME}'s Reminders helper.`);
+  if (underTest(env)) throw fail("failed", mustSet("remindersHelper", `a stand-in for ${APP_NAME}'s Reminders helper`));
   const app = ownHelper();
   if (app === null || !existsSync(app)) {
     throw fail("failed", `Reminders can be reached only from ${APP_NAME} as installed, with its helper inside. Install ${APP_NAME} again.`);

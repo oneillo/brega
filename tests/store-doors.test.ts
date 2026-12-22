@@ -139,9 +139,9 @@ test("only review.ts clears the review mark; elsewhere only finishing sets it, a
   }
 });
 
-// Reminders that wait for his OK (Batch 34): approving, dismissing and
+// Reminders that wait for the person's OK (Batch 34): approving, dismissing and
 // bringing back are approve.ts's doors too, so nothing an agent reaches can
-// send one to Reminders or take it out of his sight.
+// send one to Reminders or take it out of their sight.
 const REMINDER_DOORS = ["waitingReminders", "approveReminder", "dismissReminder", "undoDismissReminder"];
 
 test("the reminder doors are approve.ts's, and the connector's reminder code can't reach them", () => {
@@ -168,8 +168,8 @@ test("only approve.ts sends a waiting reminder or clears one being sent", () => 
   assert.match(readFileSync(DOOR, "utf8"), /sending_at\s*=/);
 });
 
-// Decisions (Batch 36): his answer is decide.ts's alone. The agents' doors
-// (decisions.ts) are what the connector loads, and they can't reach it.
+// Decisions (Batch 36): the person's answer is decide.ts's alone. The agents'
+// doors (decisions.ts) are what the connector loads, and they can't reach it.
 const DECIDE_DOORS = ["windowDecisions", "decisionWithTrail", "answerDecision", "undoAnswer"];
 
 test("the answer doors are decide.ts's, and the connector's decision code can't reach them", () => {
@@ -186,9 +186,9 @@ test("the answer doors are decide.ts's, and the connector's decision code can't 
   assert.ok(tsFiles(join(SRC, "connector")).some((file) => reach(file).has(agents)), "the connector loads src/store/decisions.ts");
 });
 
-// Batch 37: his answer through a session he opened is answer-session.ts's.
-// The connector reaches it; the command line and the window don't, and it
-// doesn't reach decide.ts.
+// Batch 37: the person's answer through a session they opened is
+// answer-session.ts's. The connector reaches it; the command line and the
+// window don't, and it doesn't reach decide.ts.
 const SESSION_DOOR = join(SRC, "store", "answer-session.ts");
 
 test("the session's answer door is reached by the connector only, and doesn't reach the window's", () => {

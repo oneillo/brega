@@ -36,7 +36,7 @@ export function whoDid(by: By): string {
   switch (by.kind) {
     case "you":
       if (by.via === "window") return "you, in the window";
-      // His answer recorded through a session he opened (Batch 37, B37-S2).
+      // The person's answer recorded through a session they opened (Batch 37, B37-S2).
       return by.via === "connector" ? "you, through a session" : "you, at the command line";
     case "own session":
       return by.via === "command line" ? "an agent in a session you started, at the command line" : "an agent in a session you started";

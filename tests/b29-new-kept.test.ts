@@ -1,7 +1,7 @@
-// Batch 29, item 1: a task an agent added keeps its "New" mark until he
+// Batch 29, item 1: a task an agent added keeps its "New" mark until the person
 // opens it in the window, across restarts. The tasks file keeps which tasks
-// he opened (layout step 9, src/store/opened.ts). Tasks already in the file
-// when the step runs count as opened, opening a task adds that record and
+// the person opened (layout step 9, src/store/opened.ts). Tasks already in the
+// file when the step runs count as opened, opening a task adds that record and
 // changes nothing else in the file, and only the window can write it: the
 // command line and the connector can't reach it, and say exactly what they
 // said before. Every file is in a throwaway folder; the window stays hidden.
@@ -49,7 +49,7 @@ const openedRecords = (file: string): number[] => {
 };
 
 test("tasks in the file before the update count as opened; the copy before it is taken first", (t) => {
-  // A file at layout 8, the one before this step, with his own task and two an agent added.
+  // A file at layout 8, the one before this step, with the person's own task and two an agent added.
   const folder = scratchFolder(t);
   const file = join(folder, "tasks.db");
   const old = new DatabaseSync(file);
@@ -193,16 +193,16 @@ test("a task an agent added is New after Brega restarts, until he opens it, and 
   await rowShown(second.page, ids.flights!);
   await eventually(async () => JSON.stringify(await marked(second.page)) === JSON.stringify([ids.hotel, ids.flights]), 3_000, "both still New after a restart");
 
-  // He opens one: its mark goes at once, and the file keeps it.
+  // The person opens one: its mark goes at once, and the file keeps it.
   await openTask(second.page, ids.hotel!);
   await eventually(async () => JSON.stringify(await marked(second.page)) === JSON.stringify([ids.flights]), 3_000, "the hotel's mark gone");
   await eventually(() => openedAmong(second.store, [ids.hotel!]).has(ids.hotel!), 3_000, "the file says he opened it");
-  // His own task opened: nothing written for it.
+  // The person's own task opened: nothing written for it.
   await openTask(second.page, ids.mine!);
   await second.app.close();
   assert.deepEqual([...openedAmong(second.store, [ids.mine!, ids.hotel!, ids.flights!])], [ids.hotel], "only the agent's task he opened");
 
-  // And again: the one he opened stays unmarked, the other is still New.
+  // And again: the one the person opened stays unmarked, the other is still New.
   const third = await launchApp(t, { folder: first.folder });
   await rowShown(third.page, ids.flights!);
   await eventually(async () => JSON.stringify(await marked(third.page)) === JSON.stringify([ids.flights]), 3_000, "only the flights New");

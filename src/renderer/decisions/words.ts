@@ -1,7 +1,6 @@
-// The words the Decisions tab uses (Batch 36; spec, "Decisions: the calls
-// only he can make"). Plain functions with no page, so the tests read them
-// without the window. Nothing here is an agent's words: those go in as they
-// are, as text.
+// The words the Decisions tab uses (Batch 36; spec, "Decisions").
+// Plain functions with no page, so the tests read them without the window.
+// Nothing here is an agent's words: those go in as they are, as text.
 import { REASON_WORDS, type DecisionReason, type Moment } from "../../store/types.ts";
 import type { DecisionRow } from "../../window/contract.ts";
 import { named } from "../../window/words.ts";
@@ -23,11 +22,11 @@ export const CLOSED_THIS_WEEK = "Closed this week";
 export const EMPTY_DECISIONS = "No decisions wait for you.";
 export const DECISIONS_HOLD = "When an agent reaches a call only you can make, it asks here, with its options and its pick.";
 
-/** A reason as he reads it. */
+/** A reason as you read it. */
 export const reasonWords = (reason: DecisionReason) => REASON_WORDS[reason]?.shown ?? "A real trade-off";
 
-/** An option's letter: A, B, C. */
-export const letter = (place: number) => String.fromCharCode(65 + place);
+/** An option's number: 1, 2, 3, as its trail, agents and your phone name it (B40-7). */
+export const optionNumber = (place: number) => String(place + 1);
 
 /** "Not confirmed for 9 days". */
 export const notConfirmedWords = (days: number) => `Not confirmed for ${days} ${days === 1 ? "day" : "days"}`;
@@ -56,21 +55,21 @@ export const agoWords = (moment: Moment, now: Date) => {
   return age === "Just now" ? "just now" : `${age} ago`;
 };
 
-/** His answer, in a few words: "OK: A. Buy it now", "Chose B. Wait for the sale", "Thoughts only". */
+/** Your answer, in a few words: "OK: 1. Buy it now", "Chose: 2. Wait for the sale", "Thoughts only". */
 export function answerWords(answer: { option: number | null; optionName: string | null; wasPick: boolean }): string {
   if (answer.option === null) return "Thoughts only";
   const name = answer.optionName === null ? "" : ` ${answer.optionName}`;
-  return `${answer.wasPick ? "OK" : "Chose"}: ${letter(answer.option)}.${name}`;
+  return `${answer.wasPick ? "OK" : "Chose"}: ${optionNumber(answer.option)}.${name}`;
 }
 
-/** How an answer came when a session he opened recorded it from his words in its chat (Batch 37). */
+/** How an answer came when a session you opened recorded it from your words in its chat (Batch 37). */
 export const THROUGH_A_SESSION = "through a session";
 
-/** Under a closed row's question: who closed it and why, and for his answer, whether an agent has read it yet. */
+/** Under a closed row's question: who closed it and why, and for your answer, whether an agent has read it yet. */
 export function closedLine(row: DecisionRow): string {
   if (row.closedHow === "answered" || (row.answer && row.closedHow !== "withdrawn" && row.closedHow !== "done")) {
     const a = row.answer;
-    const said = !a ? "You answered" : a.option === null ? "You sent your thoughts" : a.wasPick ? `You said OK: ${a.optionName ?? letter(a.option)}` : `You chose: ${a.optionName ?? letter(a.option)}`;
+    const said = !a ? "You answered" : a.option === null ? "You sent your thoughts" : a.wasPick ? `You said OK: ${a.optionName ?? optionNumber(a.option)}` : `You chose: ${a.optionName ?? optionNumber(a.option)}`;
     return `${said}${a?.through === "session" ? `, ${THROUGH_A_SESSION}` : ""} · ${a?.read ? "read" : "not read yet"}`;
   }
   const who = inSentence(row.closedBy ?? row.askedBy);
@@ -78,7 +77,7 @@ export function closedLine(row: DecisionRow): string {
   return row.closedWhy ? `${how} by ${who}: ${row.closedWhy}` : `${how} by ${who}`;
 }
 
-/** Under an open row's question: why it is his call, and what more to know. */
+/** Under an open row's question: why it is your call, and what more to know. */
 export function openLine(row: DecisionRow): string {
   const parts = [reasonWords(row.reason)];
   if (row.notConfirmedDays !== null) parts.push(notConfirmedWords(row.notConfirmedDays).replace(/^N/, "n"));
@@ -112,7 +111,7 @@ export const OPTIONS_HEADING = "The options";
 export const WORDS_HEADING = "Your words";
 export const ANSWER_HEADING = "Your answer";
 export const TRAIL_HEADING = "Trail";
-export const recommendedWords = (place: number) => `Recommended: ${letter(place)}`;
+export const recommendedWords = (place: number) => `Recommended: option ${optionNumber(place)}`;
 export const RECOMMENDED = "Recommended";
 export const changesWords = (changes: string) => `Changes: ${changes}`;
 export const WORDS_HINT = "Optional. They go with the option you pick, or on their own.";
@@ -125,19 +124,19 @@ export const CHANGE_ANSWER = "Change my answer";
 export const KEEP_ANSWER = "Keep my answer";
 export const UNTIL_READ = "Until a session reads it.";
 
-/** The buttons, read with what they answer: "OK, go with this, A. Buy it now". */
-export const optionButtonName = (label: string, place: number, name: string) => `${label}, ${letter(place)}. ${name.trim().replace(/\s+/g, " ")}`;
+/** The buttons, read with what they answer: "OK, go with this, 1. Buy it now". */
+export const optionButtonName = (label: string, place: number, name: string) => `${label}, ${optionNumber(place)}. ${name.trim().replace(/\s+/g, " ")}`;
 
 /** Over the words, when a run nobody watched asked it: why its files are words only. */
 export const UNWATCHED_LINE = "Asked by a run nobody watched. Its files are shown as words only, with no buttons. Read it closely before you answer.";
 
-/** Over the words, when the agent changed them since he opened it. */
+/** Over the words, when the agent changed them since you opened it. */
 export const CHANGED_LINE = "The agent changed this while you had it open. These are the new words.";
 
 /** Under "Why it's your call", once it hasn't been confirmed for a week. */
 export const staleLine = (days: number, name: string) => `${notConfirmedWords(days)}. The next session on ${name} is asked to confirm it or withdraw it.`;
 
-/** Once an agent has read his answer: why there is no "Change my answer". */
+/** Once an agent has read your answer: why there is no "Change my answer". */
 export const readLine = (who: string, when: string) => `Read by ${inSentence(who)}, ${when}. To change it now, tell the agent.`;
 
 /** A file that is gone, beside its words. */

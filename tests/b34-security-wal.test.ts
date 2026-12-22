@@ -1,8 +1,8 @@
 // Security review of Batch 34 (security/reminders.md, B34-S4). A waiting
-// reminder's words should leave Brega's file once he approves or dismisses
-// it, or its run withdraws it. The store deletes the row with SQLite's
-// secure_delete, and the batch's own test reads tasks.db for the words, but
-// only after forcing a checkpoint that empties the write-ahead log
+// reminder's words should leave Brega's file once the person approves or
+// dismisses it, or its run withdraws it. The store deletes the row with
+// SQLite's secure_delete, and the batch's own test reads tasks.db for the
+// words, but only after forcing a checkpoint that empties the write-ahead log
 // (wal_checkpoint(TRUNCATE)), which SQLite never does by itself: its own
 // checkpoints leave the -wal file as long as it is, to be written over
 // later, and the last program to close the file removes it. Brega's window

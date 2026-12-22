@@ -32,7 +32,7 @@ export const LIMITS = {
   reminderNote: 2000,
   /** The most reminders any one session adds, waiting ones included. */
   remindersPerSession: 20,
-  /** Decisions (Batch 36; spec, "Decisions: the calls only he can make"): the lengths, so an item fits on one screen. */
+  /** Decisions (Batch 36; spec, "Decisions"): the lengths, so an item fits on one screen. */
   decisionName: 40,
   decisionQuestion: 120,
   decisionReasonWhy: 150,
@@ -41,12 +41,12 @@ export const LIMITS = {
   decisionOptionMeans: 200,
   decisionOptionChanges: 200,
   decisionPickWhy: 400,
-  /** His words with an answer. */
+  /** The person's words with an answer. */
   decisionWords: 2000,
   /** An agent's line when it confirms, withdraws or closes one. */
   decisionCloseWhy: 400,
   decisionFiles: 3,
-  /** Open decisions (state "open": waiting for his answer) one asking session may have. */
+  /** Open decisions (state "open": waiting for the person's answer) one asking session may have. */
   decisionsPerSession: 3,
   /** Open decisions one name may have. */
   decisionsPerName: 3,
@@ -353,12 +353,12 @@ export function timeNeedsDay(dayValue: Day | null, timeValue: string | null): vo
   if (timeValue !== null && dayValue === null) throw invalid("A reminder's time needs a day: give day too.");
 }
 
-// A decision's words (Batch 36; spec, "Decisions: the calls only he can
-// make"): plain text, cleaned as a task's are (line breaks made plain, the
-// characters that draw nothing taken out, control characters refused), and
-// capped so an item fits on one screen. Everything an agent writes is one
-// line: a decision is shown as one block of text, and a line break inside a
-// part would make it read as another part. His own words keep their breaks.
+// A decision's words (Batch 36; spec, "Decisions"): plain text, cleaned as a
+// task's are (line breaks made plain, the characters that draw nothing taken
+// out, control characters refused), and capped so an item fits on one screen.
+// Everything an agent writes is one line: a decision is shown as one block of
+// text, and a line break inside a part would make it read as another part. The
+// person's own words keep their breaks.
 
 /** A part of a decision, as refusals name it: "a question" it needs, and "The question" that can be at most so long. */
 interface Part {
@@ -475,7 +475,7 @@ export function decisionFiles(value: unknown): string[] {
   });
 }
 
-/** His words with an answer: up to LIMITS.decisionWords characters, breaks kept. Nothing, null or blank is none (""). */
+/** The person's words with an answer: up to LIMITS.decisionWords characters, breaks kept. Nothing, null or blank is none (""). */
 export function decisionWords(value: unknown): string {
   if (value === undefined || value === null) return "";
   if (!isText(value)) throw invalid("Your words must be text.");

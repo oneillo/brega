@@ -1,12 +1,12 @@
 // Batch 26, A-1 (B-5), a change to how the person works: changes made
 // outside the window arrive with a word. When an agent's change (or the
-// command line's) adds, moves or takes away a row he can see on the Tasks
-// tab, one short notice says so, one for a burst; a row an agent added has a
-// "New" mark until he opens it. The notice is worked out in the page from the
-// views it already gets; the mark stays across a restart until he opens the
-// task (Batch 29, tests/b29-new-kept.test.ts). His own ticks and edits never set it off, and it
-// never takes the place of a notice with Undo. The window stays hidden, on a
-// throwaway data folder.
+// command line's) adds, moves or takes away a row the person can see on the
+// Tasks tab, one short notice says so, one for a burst; a row an agent added
+// has a "New" mark until the person opens it. The notice is worked out in the
+// page from the views it already gets; the mark stays across a restart until
+// the person opens the task (Batch 29, tests/b29-new-kept.test.ts). The
+// person's own ticks and edits never set it off, and it never takes the place
+// of a notice with Undo. The window stays hidden, on a throwaway data folder.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";

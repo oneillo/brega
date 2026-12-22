@@ -1,16 +1,16 @@
-// A reminder waiting for his OK (Batch 34; spec, "Apple Reminders"): a run
-// nobody watched asked for it, and it goes to Reminders only once he
-// approves it here. Its row is drawn by the lists (src/renderer/lists/);
+// A reminder waiting for your OK (Batch 34; spec, "Apple Reminders"): a run
+// nobody watched asked for it, and it goes to Reminders only once you
+// approve it here. Its row is drawn by the lists (src/renderer/lists/);
 // this adds the row's Dismiss and draws it opened, in #detail-reminder.
 //
 // - Opened: where it stands, its whole title, its list, day and time, its
 //   whole note, then the box with who asked for it and Approve, as a waiting
-//   task's. Approve names the version of it he may send, and the main process
+//   task's. Approve names the version of it you may send, and the main process
 //   refuses it if the session changed it since. If the session changes it
 //   while it is open, the view shows the new text and says so in one line,
 //   but Approve still names the text first shown: the first press is refused
 //   ("nothing was sent"), and only a press after that refusal may send the
-//   text it left on screen. So one click never sends words he may not have
+//   text it left on screen. So one click never sends words you may not have
 //   reread (security review B34-S2). After such a refusal, and the redraw
 //   that shows the new text, Approve does nothing for SETTLE_MS: a double
 //   click's second press, or a held Return, can't send words that were on
@@ -23,6 +23,9 @@
 // - Its time passed while it waited: the row and the view say so; Approve
 //   still sends it as written.
 // - Escape in the view closes it, and the keys go back to its row.
+// - Approve or Dismiss in the view closes it: the keys go to the row now in
+//   its row's place in Review, else the list, and settle there, so a quick
+//   second Return or Space acts on nothing (B40-4).
 // - Approve settles like a waiting task's (installWaiting, index.ts): its
 //   focus key starts "approve:", so a click where it just came under the
 //   resting pointer is ignored for a moment.
@@ -65,13 +68,16 @@ export const REMINDER_WAITING_WHY = "It goes to Reminders only once you approve 
  * one), whether Approve was refused as changed, and whether the next drawing
  * is the one that refusal left on screen.
  */
-const opened = { id: null as number | null, sendable: "", refused: false, takeNext: false, holdUntil: 0 };
+const opened = { id: null as number | null, sendable: "", refused: false, takeNext: false, holdUntil: 0, rowAt: -1, left: false };
 
 /** Approve does nothing for SETTLE_MS from now. */
 const hold = () => void (opened.holdUntil = performance.now() + SETTLE_MS);
 
 /** Return from the open reminder's row puts the keys on Approve: it waits too, so a quick second Return approves nothing (Batch 37). */
 export const holdApprove = hold;
+
+/** The rows the arrows stop on in the list: a task's, a waiting reminder's, a decision's. */
+const ROWS = ".row:is([data-task-id], [data-reminder-id], [data-decision-id])";
 
 /** The waiting reminders the view holds, by number. */
 function remindersOf(view: View | null): Map<number, ReminderRow> {
@@ -87,6 +93,7 @@ async function dismiss(shell: Shell, row: ReminderRow): Promise<void> {
   const going = shell.api.review({ op: "dismiss-reminder", id: row.id });
   const edits = installedEdits();
   const result = await (edits ? edits.cantUndo(going, (r) => (r.ok ? dismissedNoUndo(row.title) : null)) : going);
+  if (result.ok && opened.id === row.id) opened.left = true;
   await shell.reload();
   if (!result.ok) return shell.say(result.message, "failed");
   shell.say(dismissedWords(row.title), "worked", () => void bringBack(shell, row));
@@ -114,6 +121,7 @@ async function approve(shell: Shell, row: ReminderRow): Promise<void> {
     opened.takeNext = true;
     hold();
   }
+  if (result.ok && opened.id === row.id) opened.left = true;
   await shell.reload();
   if (result.message) shell.say(result.message, result.ok ? "worked" : "failed");
 }
@@ -141,7 +149,7 @@ function when(moment: string, now: Date): HTMLTimeElement {
   return el;
 }
 
-/** "Writer asked for it in a hand-off nobody watched, today, 9:14 AM." */
+/** "Writer asked for it in a run nobody watched, today, 9:14 AM.", as a waiting task says it (B40-8). */
 function askedBy(row: ReminderRow, now: Date): HTMLElement {
   const line = make("p", "waiting-made");
   const session = row.by.kind === "started session" && row.by.agent !== null;
@@ -154,10 +162,24 @@ export function renderReminder(shell: Shell): void {
   const root = shell.parts.reminder;
   const row = openOne(shell);
   if (row === null) {
+    const hadKeys = root.contains(document.activeElement);
+    const at = opened.rowAt;
+    const left = opened.left;
     opened.id = null;
+    opened.rowAt = -1;
+    opened.left = false;
     root.replaceChildren();
+    // Approved or dismissed with the keys in it: they go to the row now where its row was, else the list.
+    // Only then: closed with Escape or a tab's key, the keys go where those put them, with no pause (B40R-5).
+    if (hadKeys && left && at >= 0) {
+      const rows = shell.parts.view.querySelectorAll<HTMLElement>(ROWS);
+      landOn(rows[Math.min(at, rows.length - 1)] ?? shell.parts.view, { settle: SETTLE_MS });
+    }
     return;
   }
+  // Still in the list: it didn't leave, whatever was pressed.
+  opened.left = false;
+  opened.rowAt = [...shell.parts.view.querySelectorAll(ROWS)].findIndex((el) => el instanceof HTMLElement && el.dataset.reminderId === String(row.id));
   if (opened.id !== row.id) {
     opened.id = row.id;
     opened.sendable = row.updatedAt;

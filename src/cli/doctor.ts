@@ -10,7 +10,7 @@
 // command once (help), and asks Claude Code what it has registered
 // (`claude mcp get`, which also tries the connector). For Reminders it reads
 // Brega's access without asking, and only when a list is set in Settings; it
-// never names his lists, since agents run this command too. For hand-offs it
+// never names your lists, since agents run this command too. For hand-offs it
 // says who starts them on this Mac (src/launch/own-scheduler.ts); only
 // Brega's own launch agent whose app is gone is not in order.
 
@@ -21,7 +21,7 @@ import { dirname, basename, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { APP_ID, APP_NAME, COMMAND, CONNECTOR } from "../name.ts";
 import { DEFAULT_KEEP, rankedCopies } from "../store/copies.ts";
-import { copiesFolder, databaseFile, dataFolder, DATA_DIR_ENV, openStore, StoreError, today } from "../store/index.ts";
+import { copiesFolder, databaseFile, dataFolder, openStore, StoreError, today } from "../store/index.ts";
 import { BEFORE_UPDATE_COPY, CURRENT_VERSION, DEFAULT_BUSY_TIMEOUT_MS, fileVersion, sealedFile } from "../store/db.ts";
 import { shortDay } from "../store/repeat.ts";
 import { claudeCommand, commandLink, installedApp, PlaceError, plainEnv, tilde, type AppParts } from "../install/places.ts";
@@ -32,6 +32,7 @@ import { readChosenLists, RemindersError, type Access, type RemindersBridge } fr
 import { ACCESS_AGAIN, SCHEDULER_WORDS } from "../window/settings.ts";
 import { heartbeatRunsHandoffs, ownAppCommand, ownCommand, ownFile, otherRanLately } from "../launch/own-scheduler.ts";
 import { handoffsHeld, handoffsStarter } from "../launch/scheduler.ts";
+import { SEALED_ADVICE } from "../test-settings.ts";
 
 /** Whether two paths name the same file, links and `..` followed. */
 function sameFile(a: string, b: string): boolean {
@@ -122,7 +123,7 @@ export function checkTasks(_: Places, env: NodeJS.ProcessEnv): Omit<Part, "part"
   if (sealedFile(file)) {
     return {
       inOrder: false,
-      says: `The file at ${tilde(file)} is from before your tasks moved to a new folder, sealed so nothing more is written there. Point ${DATA_DIR_ENV} at the new folder, or leave it unset.`,
+      says: `The file at ${tilde(file)} is from before your tasks moved to a new folder, sealed so nothing more is written there. ${SEALED_ADVICE}`,
     };
   }
   try {
@@ -267,7 +268,7 @@ function handshake(app: AppParts, env: NodeJS.ProcessEnv): number | string {
 export function startLooksElsewhere(claude: string, env: NodeJS.ProcessEnv): string {
   const home = env.HOME || homedir();
   const places = claudePlaces(home);
-  // Compared as files, not as written: TASKS_CLAUDE may name the file a link
+  // Compared as files, not as written: a test's setting may name the file a link
   // in one of the places points to (Batch 21's review, R-1).
   if (places.some((place) => place === claude || sameFile(place, claude))) return "";
   const named = places.map((place) => tilde(place, home));
@@ -327,7 +328,7 @@ const NO_ACCESS: Record<Exclude<Access, "allowed">, string> = {
 /**
  * Whether Brega can reach Reminders. With no list set in Settings it asks
  * nothing at all; else it reads Brega's access, which never asks macOS.
- * Never names a list: agents run doctor too, and his lists' names are his.
+ * Never names a list: agents run doctor too, and your lists' names are yours.
  */
 export async function checkReminders(env: NodeJS.ProcessEnv, bridge?: RemindersBridge): Promise<Omit<Part, "part">> {
   const folder = dataFolder(env);

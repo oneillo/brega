@@ -339,9 +339,6 @@ export const AGENT_MARK_ENV = "CLAUDECODE";
  */
 export const NOBODY_WATCHING_ENV = "TASKS_NOBODY_WATCHING";
 
-/** The environment variable that points every program at a different data folder (tests, trial runs). */
-export const DATA_DIR_ENV = "TASKS_DATA_DIR";
-
 /** "T-142" from 142. */
 export const taskRef = (id: TaskId) => `T-${id}`;
 
@@ -360,27 +357,29 @@ export function parseTaskRef(text: string): TaskId | null {
 // the same thing. The way to Reminders itself is src/reminders/types.ts.
 //
 // Who may add: an agent through the connector, nobody else (no command for
-// it, nothing in the window). From a session someone watches (a session he
-// started himself, or a Start from the window, T16) it goes straight in;
-// from a run nobody watched (access.unwatched) it waits for his OK.
+// it, nothing in the window). From a session someone watches (a session the
+// person started themselves, or a Start from the window, T16) it goes straight
+// in; from a run nobody watched (access.unwatched) it waits for the person's
+// OK.
 //
 // "The same session", for the 15 minutes, is worked out like the actor,
-// never passed by the agent: a started session by its record; a session he
-// started himself (no token) by the connector process that serves it, from
-// a random key the connector makes when it starts and keeps in memory. A
+// never passed by the agent: a started session by its record; a session the
+// person started themselves (no token) by the connector process that serves it,
+// from a random key the connector makes when it starts and keeps in memory. A
 // restarted connector is a new session: it can no longer change what the
 // old one added (it fails closed).
 //
 // Brega keeps no copy of a reminder once it is in Reminders: only the short
 // record below (no title, no note), dropped after its 15 minutes. A waiting
-// reminder's words leave the file once he approves or dismisses it.
+// reminder's words leave the file once the person approves or dismisses it.
 
 /** How long the session that added a reminder may change or delete it. One number in one place. */
 export const REMINDER_WINDOW_MINUTES = 15;
 
 /**
  * "The same session" for reminders: "S-<record id>" for a started session,
- * "P-<random key>" for a session he started himself, served by one connector process.
+ * "P-<random key>" for a session the person started themselves, served by one
+ * connector process.
  */
 export type ReminderSessionKey = string;
 
@@ -401,9 +400,9 @@ export interface ReminderRecord {
 
 /**
  * A reminder a run nobody watched added: it waits in Review under "Waiting
- * for your OK" until he approves it (it goes to Reminders and leaves Brega)
- * or dismisses it (its words leave the file; the notice's Undo puts it back,
- * from what the window still holds).
+ * for your OK" until the person approves it (it goes to Reminders and leaves
+ * Brega) or dismisses it (its words leave the file; the notice's Undo puts it
+ * back, from what the window still holds).
  */
 export interface WaitingReminder {
   id: number;
@@ -427,7 +426,8 @@ export interface WaitingReminder {
   createdAt: Moment;
   /**
    * Changes with every change the session makes. Approve names the one the
-   * window showed, and is refused if it differs: what goes is what he read.
+   * window showed, and is refused if it differs: what goes is what the person
+   * read.
    */
   updatedAt: Moment;
   /** Why the last Approve couldn't send it, in one plain line. Null if none failed. */
@@ -438,7 +438,7 @@ export interface WaitingReminder {
 export type ReminderOutcome =
   /** It is in Reminders now. */
   | { kind: "sent"; reminder: Reminder; role: ListRole }
-  /** It waits for his OK (a run nobody watched). */
+  /** It waits for the person's OK (a run nobody watched). */
   | { kind: "waiting"; waiting: WaitingReminder };
 
 // The doors, as src/store/reminders.ts (item 1) gives them. Every one works
@@ -462,18 +462,19 @@ export type ReminderOutcome =
 // command line loads may import it, as tests/store-doors.test.ts checks):
 //   waitingReminders(store, actor): WaitingReminder[]
 //   approveReminder(store, bridge, actor, id: number, seenUpdatedAt: Moment): Promise<void>
-//   dismissReminder(store, actor, id: number): WaitingReminder
-//   undoDismissReminder(store, actor, dismissed: WaitingReminder): WaitingReminder
+//   dismissReminder(store, actor, id: number): DismissedReminder (with sendingAt)
+//   undoDismissReminder(store, actor, dismissed: DismissedReminder): DismissedReminder
 
-// Decisions: the calls only he can make (Batch 36; the behaviour is spec.md,
-// "Decisions: the calls only he can make", and the plan's appendix,
-// review/decisions-plan.md). Written by the batch's lead so the store and
-// connector (src/store/decisions.ts, src/connector/) and the window's tab
+// Decisions: the calls only the person can make (Batch 36; the behaviour is
+// spec.md, "Decisions", and the plan's appendix, review/decisions-plan.md).
+// Written by the batch's lead so the store and connector
+// (src/store/decisions.ts, src/connector/) and the window's tab
 // (src/main/views.ts, src/renderer/decisions/) build against the same thing.
 //
 // A decision is not a task: it has its own tables, its own IDs (D-1, D-2)
 // and its own trail, and never shows on the Tasks tab, in its counts or in
-// search. Every decision waits for him: there is no kind that goes ahead.
+// search. Every decision waits for the person: there is no kind that goes
+// ahead.
 //
 // Who asked, whether anyone watched, and "the same session" are worked out
 // as for reminders (sessionKeyOf in src/store/reminders.ts): a started
@@ -497,8 +498,8 @@ export function parseDecisionRef(text: string): DecisionId | null {
 }
 
 /**
- * Why a call is his: one of nine, from the rule he added to his own
- * instructions on 2026-11-30. Stored as these keys, so they never change.
+ * Why a call is the person's: one of nine, from the rule they added to their
+ * own instructions on 2026-11-30. Stored as these keys, so they never change.
  */
 export type DecisionReason =
   | "spends_money"
@@ -524,8 +525,8 @@ export const DECISION_REASONS: readonly DecisionReason[] = [
 ];
 
 /**
- * Each reason as he sees it in the window (`shown`), and as the connector's
- * tool explains it to an agent (`told`). One place for both.
+ * Each reason as the person sees it in the window (`shown`), and as the
+ * connector's tool explains it to an agent (`told`). One place for both.
  */
 export const REASON_WORDS: Readonly<Record<DecisionReason, { shown: string; told: string }>> = {
   spends_money: { shown: "Spends money", told: "Any amount." },
@@ -539,7 +540,7 @@ export const REASON_WORDS: Readonly<Record<DecisionReason, { shown: string; told
   real_tradeoff: { shown: "A real trade-off", told: "Nothing in their rules picks, and each option costs something real." },
 };
 
-/** Open: waits for him. Answered: he answered, not yet closed by an agent. Closed: acted on, or withdrawn. */
+/** Open: waits for the person. Answered: the person answered, not yet closed by an agent. Closed: acted on, or withdrawn. */
 export type DecisionState = "open" | "answered" | "closed";
 
 /** One of a decision's two or three options. */
@@ -552,16 +553,16 @@ export interface DecisionOption {
   changes: string;
 }
 
-/** His answer. Only the window gives one (src/store/decide.ts). */
+/** The person's answer. They give it in the window (src/store/decide.ts), or through a session they opened (src/store/answer-session.ts). */
 export interface DecisionAnswer {
-  /** The option he chose, by its place (0, 1 or 2), or null for "Send thoughts only". */
+  /** The option the person chose, by its place (0, 1 or 2), or null for "Send thoughts only". */
   option: number | null;
-  /** His own words, as typed. "" when he wrote none. At most LIMITS.decisionWords. */
+  /** The person's own words, as typed. "" when the person wrote none. At most LIMITS.decisionWords. */
   words: string;
   at: Moment;
-  /** Always him: "you". In the window (via "window"), or recorded through a session he opened (via null; Batch 37). */
+  /** Always the person: "you". In the window (via "window"), or recorded through a session the person opened (via null; Batch 37). */
   by: By;
-  /** "window", or "session": recorded through a session he opened, from his words in its chat (Batch 37). */
+  /** "window", or "session": recorded through a session the person opened, from their words in its chat (Batch 37). */
   through: "window" | "session";
   /** When a session first listed it by name (it is then read: no Undo, no change). Null until then. */
   readAt: Moment | null;
@@ -605,7 +606,8 @@ export interface Decision {
   askedAt: Moment;
   /**
    * When its words were last set: asked, or replaced. The window sends it
-   * back with his answer: refused once if it differs, so what he answers is what he read.
+   * back with the person's answer: refused once if it differs, so what they answer is
+   * what they read.
    */
   wordsAt: Moment;
   /** The last ask, replace or confirm. "Not confirmed" (LIMITS.decisionStaleDays) is worked out from it, never stored. */
@@ -637,7 +639,7 @@ export interface DecisionTrailEntry {
   at: Moment;
   by: By;
   kind: DecisionTrailKind;
-  /** Plain words. For "replaced", the old words in short; for "answered", his choice and words. */
+  /** Plain words. For "replaced", the old words in short; for "answered", the person's choice and words. */
   text: string;
 }
 
@@ -677,7 +679,8 @@ export interface DecisionListing {
   decisions: Decision[];
   /**
    * Each decision as one block of plain text to show as it is (the
-   * question, its options, the pick, his answer and when), in the same order.
+   * question, its options, the pick, the person's answer and when), in the same
+   * order.
    */
   blocks: string[];
   /** Open ones past LIMITS.decisionStaleDays with no confirm: the session is told to confirm or withdraw each. */

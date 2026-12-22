@@ -26,6 +26,7 @@
 // lost when the file is busy at that moment (Batch 10 review, R-3 and R-4).
 import { DatabaseSync } from "node:sqlite";
 import { DEFAULT_BUSY_TIMEOUT_MS, isBusy } from "../store/db.ts";
+import { testSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 
 export interface Turns {
@@ -45,11 +46,9 @@ export interface Turns {
  * what happens when it runs out doesn't wait 10 seconds. The installed app
  * takes no setting.
  */
-export const GIVE_UP_ENV = "TASKS_TEST_GIVE_UP_MS";
-
 export function giveUpUnderTest(env: NodeJS.ProcessEnv = process.env): number | undefined {
   if (!underTest(env)) return undefined;
-  const ms = Number(env[GIVE_UP_ENV]);
+  const ms = Number(testSetting(env, "giveUpMs"));
   return Number.isFinite(ms) && ms > 0 ? ms : undefined;
 }
 

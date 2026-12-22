@@ -29,8 +29,10 @@
 // Control-C in the pane is for `claude`, not this program.
 
 import { spawn, type ChildProcess } from "node:child_process";
+import { DATA_DIR } from "../refused-settings.ts";
 import { actorFromEnvironment } from "../store/actor.ts";
-import { databaseFile, openStore, SESSION_TOKEN_ENV, DATA_DIR_ENV, AGENT_MARK_ENV, type SessionRecord, type Store } from "../store/index.ts";
+import { databaseFile, openStore, SESSION_TOKEN_ENV, AGENT_MARK_ENV, type SessionRecord, type Store } from "../store/index.ts";
+import { passOn } from "../test-settings.ts";
 import { SESSION_TIMES, span, takeStartFile, StartFileError, type SessionTimes, type StartFile } from "./startfile.ts";
 
 const FAILED = 2;
@@ -96,12 +98,13 @@ function look(store: Store, start: StartFile, taskId: number): "working" | "over
  */
 const NO_FILE_MENTIONS = "CLAUDE_CODE_DISABLE_FILE_MENTIONS";
 
-/** The environment claude gets: this program's, without Node mode, with the session's token and data folder, and no file pulled in by an @. */
+/** The environment claude gets: this program's, without Node mode, with the session's token, a test's data folder, and no file pulled in by an @. */
 function claudeEnv(start: StartFile): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env };
-  for (const name of ["ELECTRON_RUN_AS_NODE", "NODE_OPTIONS", AGENT_MARK_ENV]) delete env[name];
+  // The data folder's setting goes too: one left in Rex's environment would stop the session's connector (refused-settings.ts).
+  for (const name of ["ELECTRON_RUN_AS_NODE", "NODE_OPTIONS", AGENT_MARK_ENV, DATA_DIR]) delete env[name];
+  Object.assign(env, passOn({ dataDir: start.dataFolder }));
   env[SESSION_TOKEN_ENV] = start.token;
-  env[DATA_DIR_ENV] = start.dataFolder;
   env[NO_FILE_MENTIONS] = "1";
   return env;
 }

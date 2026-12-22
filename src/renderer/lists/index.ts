@@ -50,11 +50,11 @@
 //   sight on the Tasks tab is told in one short notice for a burst, and a row
 //   an agent added has a "New" mark until it is opened (Batch 26, A-1, a
 //   change to how the person works: tellOutside). The notice is worked out
-//   from the views the page already gets. Which tasks he opened is kept in
-//   the tasks file (Batch 29), so the mark stays across restarts.
+//   from the views the page already gets. Which tasks the person opened is kept
+//   in the tasks file (Batch 29), so the mark stays across restarts.
 //
-// - A reminder waiting for his OK (Batch 34) is a row of its own kind in
-//   Review's "Waiting for your OK", among the tasks by when it came:
+// - A reminder waiting for the person's OK (Batch 34) is a row of its own kind
+//   in Review's "Waiting for your OK", among the tasks by when it came:
 //   <li class="row row-reminder" data-reminder-id="<id>">, with no box to
 //   tick or drag, its mark ("For Reminders"), its list, its day and time, and
 //   a failed send's reason under its title. The arrows, Tab, Return and
@@ -181,8 +181,12 @@ const lists = {
    * them. Down then goes to the row now in its place, Up to the one above.
    */
   gap: null as number | null,
-  /** Where the keys go once the list drawn for `for` (a request) is drawn, if nothing has them then (keysBack). */
-  landing: null as { for: string; were: KeysWere | null } | null,
+  /**
+   * Where the keys go once the list drawn for `for` (a request) is drawn, if
+   * nothing has them then (keysBack). `late`: checked once the whole window
+   * is drawn, as the task the keys were in may close with it (keysBackIfLost).
+   */
+  landing: null as { for: string; were: KeysWere | null; late?: true } | null,
   /**
    * The focus key of where the keys (or the pointer) were last in the groups,
    * so a redraw keeps the one Tab stop there (toStop). Only where they went:
@@ -314,16 +318,27 @@ function focusIn(root: HTMLElement): { key: string; row: string | null; index: n
   return { key, row: row?.dataset.focusKey ?? null, index };
 }
 
-function giveFocusBack(root: HTMLElement, was: ReturnType<typeof focusIn>): void {
+/**
+ * `settle`: in Review, where the row's own buttons (Looks good, Reopen,
+ * Dismiss) and Space take a task out of the list, the keys settle on the row
+ * now in its place, so a quick second press acts on nothing there (B40-1).
+ */
+function giveFocusBack(root: HTMLElement, was: ReturnType<typeof focusIn>, settle = false): void {
   if (!was) return;
   const find = (key: string) => root.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(key)}"]`);
   let el = find(was.key) ?? (was.row ? find(was.row) : null);
+  let gone = false;
   if (!el && was.index >= 0) {
     // The task left the list (finished, say): the keys go to the row now in its place.
     const rows = root.querySelectorAll<HTMLElement>(".row");
     el = rows[Math.min(was.index, rows.length - 1)] ?? null;
+    gone = true;
   }
   if (el?.matches(STOPS) && el.closest(".group")) toStop(root, el);
+  if (gone && settle) {
+    landOn(el, { settle: SETTLE_MS, scroll: false });
+    return;
+  }
   el?.focus({ preventScroll: true });
 }
 
@@ -660,9 +675,9 @@ function reminderMark(): SVGSVGElement {
 }
 
 /**
- * A reminder waiting for his OK, as a row in Review (Batch 34): its mark and
- * "For Reminders", its title, its list by name, its day and time (in the
- * warning ink, with "Time passed", once they went by), and why the last
+ * A reminder waiting for the person's OK, as a row in Review (Batch 34): its
+ * mark and "For Reminders", its title, its list by name, its day and time (in
+ * the warning ink, with "Time passed", once they went by), and why the last
  * Approve couldn't send it. Dismiss is added by src/renderer/waiting/. A
  * click or Return opens it; it can't be ticked or dragged.
  */
@@ -680,7 +695,7 @@ function drawReminderRow(row: ReminderRow, view: View, open: number | null): HTM
   tick.append(reminderMark());
   const meta = make("span", "row-meta");
   meta.append(make("span", "row-tag row-for-reminders", FOR_REMINDERS));
-  // Which of his lists, by the name Settings keeps; which of the two it is on its tooltip.
+  // Which of the person's lists, by the name Settings keeps; which of the two it is on its tooltip.
   const list = make("span", row.listName === null ? "row-list changed" : "row-list", listWords(row));
   list.title = roleWords(row.role);
   meta.append(list);
@@ -993,6 +1008,19 @@ export function keysBack(shell: Shell, were: KeysWere | null): void {
   } else lists.landing = { for: wanted, were };
 }
 
+/**
+ * After a key that shows another list while the keys were somewhere: if the
+ * new list closes the task they were in, so they are on nothing once the
+ * window is drawn, they land as keysBack would put them (B40-4). Otherwise
+ * they stay where they were.
+ */
+export function keysBackIfLost(shell: Shell): void {
+  const wanted = requestKey(shell.state.request);
+  const drawn = shell.state.view;
+  if (drawn !== null && requestKey(drawn.request) === wanted) return;
+  lists.landing = { for: wanted, were: null, late: true };
+}
+
 // What Down and Up stop on (Batch 11, G-8) ------------------------------------------------
 
 /**
@@ -1115,7 +1143,8 @@ export function renderView(shell: Shell): void {
       rowOpen.focus({ preventScroll: true });
     }
   } else {
-    giveFocusBack(root, movedTick(root, request, was));
+    // Settle only when Review is drawn again, not when the keys come to it from another list (B40R-4).
+    giveFocusBack(root, movedTick(root, request, was), tabOf(request) === "review" && !fresh);
     // What had the keys is gone, with no row in its place (Clear all, with its
     // group; the last row of a list): the first row, else the list (G-4).
     if (was !== null && keysNowhere()) {
@@ -1128,9 +1157,11 @@ export function renderView(shell: Shell): void {
   // them, unless something has them now. The person asked for another since: dropped.
   if (lists.landing !== null && requestKey(shell.state.request) !== lists.landing.for) lists.landing = null;
   if (lists.landing !== null && requestKey(request) === lists.landing.for) {
-    const { were } = lists.landing;
+    const { were, late } = lists.landing;
     lists.landing = null;
     if (keysNowhere()) land(shell, were);
+    // The rest of the window is drawn after the list, in this same turn: the open task may close then.
+    else if (late) queueMicrotask(() => void (keysNowhere() && land(shell, were)));
   }
   // In Review, a row or button that just slid under the pointer can't be clicked for a moment (W-1).
   if (pointer.over && (tabOf(request) === "review" || tabOf(request) === "decisions") && keyAt(pointer.x, pointer.y) !== under) {
@@ -1165,12 +1196,12 @@ const ADDED_SLACK_MS = 10_000;
 
 const agentMade = (by: By) => by.kind === "own session" || by.kind === "started session";
 
-/** Whether a row has the New mark: an agent made it, it is still to do, and he hasn't opened it (the tasks file, or this window a moment ago). */
+/** Whether a row has the New mark: an agent made it, it is still to do, and the person hasn't opened it (the tasks file, or this window a moment ago). */
 function isNew(row: Row): boolean {
   return agentMade(row.origin) && (row.status === "open" || row.status === "in_progress") && !row.opened && !lists.opened.has(row.id);
 }
 
-/** The rows drawn in the groups now, with their groups: what the person can see. A row ticked a moment ago is his own change, and left out. */
+/** The rows drawn in the groups now, with their groups: what the person can see. A row ticked a moment ago is their own change, and left out. */
 function drawnRows(root: HTMLElement): Map<number, GroupKey> {
   const rows = new Map<number, GroupKey>();
   for (const li of root.querySelectorAll<HTMLElement>("section.group .row[data-task-id]")) {

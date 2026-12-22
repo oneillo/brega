@@ -21,6 +21,8 @@ Window tests run the build in `dist/`, not `src/`. To run one file by itself wit
 
 To see the window, build it (`node scripts/build.mjs`) and run `tests/pictures.ts` as its first lines say. It saves a picture of each scene, light and dark.
 
+The environment settings the tests use, such as `TASKS_DATA_DIR` and `TASKS_HIDDEN`, are in `src/test-settings.ts`, and work only in the repo's own build. The app `node scripts/package.mjs` makes takes none of them, so don't use it for a trial run: it opens your real tasks, in a window on your screen. Given a `TASKS_DATA_DIR` that names another folder, it stops with one line instead. Tests of an installed app make a copy that takes them, with `--test-build`. Outside the test runner, that copy's setup and uninstall need all four of `TASKS_APPS_DIR`, `TASKS_BIN_DIR`, `TASKS_CLAUDE` and `TASKS_DATA_DIR`. Read a new test setting only through `src/test-settings.ts`.
+
 ## Every change comes with a test
 
 A fix comes with the test that fails without it. A feature comes with tests of what a person sees and what an agent can do. The tests are how a change is reviewed.

@@ -1,9 +1,8 @@
 // Decisions, through the agents' doors the connector uses (Batch 36; spec,
-// "Decisions: the calls only he can make", and the plan's appendix,
-// review/decisions-plan.md). Who asked, whether anyone watched and "the same
-// session" come from the Actor, the connector's key and its mark, never from
-// what is passed. Every test uses a throwaway data folder and the store's own
-// clock, moved by hand.
+// "Decisions", and the plan's appendix, review/decisions-plan.md). Who asked,
+// whether anyone watched and "the same session" come from the Actor, the
+// connector's key and its mark, never from what is passed. Every test uses a
+// throwaway data folder and the store's own clock, moved by hand.
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
@@ -62,7 +61,7 @@ function setup(t: TestContext) {
   return { ...s, own: () => caller(s.store, ownSession), marked: () => caller(s.store, ownSession, true) };
 }
 
-/** A session he started from the window, for a task of its own: watched. */
+/** A session the person started from the window, for a task of its own: watched. */
 function startRun(s: { store: Store }, title = "Sort the garage") {
   const task = s.store.addTask(window, { title });
   const session = s.store.startSession(window, task.id, "claude").session;
@@ -277,7 +276,7 @@ test("a task only if the asker may change it", (t) => {
   const elsewhere = s.store.addTask(window, { title: "His own errand" });
   assert.match(refusal(() => run.c.ask({ task: elsewhere.id })).message, /^A decision can name only a task this session may change\. This session was started for T-1/);
   assert.equal(run.c.ask({ task: `T-${run.task.id}` }).decision.taskId, run.task.id);
-  // A task waiting for his OK can't be named by any agent.
+  // A task waiting for the person's OK can't be named by any agent.
   const h = handoffRun(s, "Write the letter");
   const waiting = s.store.addTask(h.c.actor, { title: "Made by a run" });
   assert.equal(refusal(() => s.own().ask({ task: waiting.id })).code, "not_allowed");
@@ -336,7 +335,7 @@ test("with the mark: lists and reads by name only, never sees the names in use, 
   assert.equal(relay.read(own.id).decision.id, own.id, "its own, by ID alone");
   const closed = relay.close(d.id, { how: "withdraw", why: "The batch was cancelled." }, "Home office");
   assert.deepEqual([closed.state, closed.closedHow, closed.closedWhy], ["closed", "withdrawn", "The batch was cancelled."]);
-  // Its By keeps the mark, so nothing reads it as a session he watches (B36-S5).
+  // Its By keeps the mark, so nothing reads it as a session the person watches (B36-S5).
   assert.deepEqual(closed.closedBy, { kind: "own session", via: "connector", sessionId: null, agent: null, attended: false });
   assert.match(refusal(() => relay.change(own.id, { op: "replace", ...replacement() }, "Home office")).message, /for that name/);
 });
@@ -454,7 +453,7 @@ test("replace keeps the old words on the trail, moves wordsAt, and stops at its 
   assert.match(refusal(() => c.change(e.id, { op: "confirm", why: "x" })).message, /has answered D-2/);
   assert.match(refusal(() => c.close(e.id, { how: "withdraw", why: "x" })).message, /has answered D-2\. Act on the answer/);
   assert.match(refusal(() => c.close(d.id, { how: "done", why: "x" })).message, /D-1 has no answer yet/);
-  // Until a session reads his answer he can still change it, so it can't be closed on (B36-S8).
+  // Until a session reads the person's answer they can still change it, so it can't be closed on (B36-S8).
   assert.match(refusal(() => c.close(e.id, { how: "done", why: "Ordered the desk." })).message, /No session has read the person's answer to D-2 yet, so they can still change it\. List the decisions for "Other"/);
   c.list("Other");
   const done = c.close(e.id, { how: "done", why: "Ordered the desk." });

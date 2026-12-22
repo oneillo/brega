@@ -1,8 +1,8 @@
-// Batch 34, item 2: reminders waiting for his OK, as the main process gives
-// them to Review (src/main/views.ts) and answers Approve, Dismiss and Undo
-// (src/main/review.ts, reminderAnswers). Made by a run nobody watched through
-// the store's addReminder; Approve goes to the stand-in for Reminders, never
-// the real one, and nothing asks macOS for access.
+// Batch 34, item 2: reminders waiting for the person's OK, as the main process
+// gives them to Review (src/main/views.ts) and answers Approve, Dismiss and
+// Undo (src/main/review.ts, reminderAnswers). Made by a run nobody watched
+// through the store's addReminder; Approve goes to the stand-in for Reminders,
+// never the real one, and nothing asks macOS for access.
 // - Review holds them in "Waiting for your OK" beside the waiting tasks,
 //   newest first, counted on the Review tab and in the group.
 // - Each carries its list's name as Settings keeps it, or none once Settings
@@ -83,7 +83,7 @@ test("a reminder's list shows by the name Settings keeps, and as changed once Se
   reminders.renameList("list-1", "Errands and chores");
   writeChosenLists(folder, { ...readChosenLists(folder), personal: { id: "list-1", name: "Errands and chores" } });
   assert.equal(waitingGroup(view()).reminders![0]!.listName, "Errands and chores");
-  // He picks another personal list: it can't go where it was meant to.
+  // The person picks another personal list: it can't go where it was meant to.
   const other = reminders.addList("Groceries");
   writeChosenLists(folder, { ...readChosenLists(folder), personal: other });
   assert.equal(waitingGroup(view()).reminders![0]!.listName, null);

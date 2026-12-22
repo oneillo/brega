@@ -74,7 +74,7 @@ interface Ids {
   finished: number;
   /** The run nobody watched that made the waiting task: it asks for reminders too (Batch 34). */
   run: Parameters<Store["addTask"]>[0];
-  /** Decisions (Batch 36): one waiting for his answer, with a page, and one he answered. */
+  /** Decisions (Batch 36): one waiting for the person's answer, with a page, and one they answered. */
   desk: number;
   answered: number;
 }

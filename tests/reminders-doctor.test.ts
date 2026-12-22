@@ -1,7 +1,7 @@
 // Batch 33, item 1: `tasks doctor`'s Reminders line, read without asking.
 // Not set up (no list picked) asks nothing at all; set up, it reads Brega's
 // access (never asks for it): allowed, or not allowed with where to turn it
-// on. It never names his lists: agents run doctor too. Against the stand-in
+// on. It never names your lists: agents run doctor too. Against the stand-in
 // helper, in a throwaway data folder: never the real Reminders.
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";

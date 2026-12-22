@@ -11,7 +11,7 @@
 //
 // What it keeps to:
 // - It reads Brega's access without asking. It asks macOS only for
-//   "ask_for_access", which comes only from his click in Settings.
+//   "ask_for_access", which comes only from your click in Settings.
 // - It touches nothing in Reminders unless access is allowed.
 // - The fence: for a reminder, it checks the list against the lists file in
 //   Brega's own fixed data folder, worked out from its own app ID, and
@@ -31,7 +31,7 @@ import Foundation
 
 /// The most it ever reads from a list, whatever the request says (READ_LIMIT in types.ts).
 let readCap = 200
-/// How long it may take before it gives up and ends: long enough for him to answer macOS's question.
+/// How long it may take before it gives up and ends: long enough for you to answer macOS's question.
 let askSeconds = 150.0
 let otherSeconds = 20.0
 

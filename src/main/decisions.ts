@@ -1,9 +1,9 @@
-// The main process's side of the Decisions tab (Batch 36; spec, "Decisions:
-// the calls only he can make"). It reads decisions only through the window's
-// own door, src/store/decide.ts, as you in the window, and builds what the
-// tab shows: the open ones grouped by name, "Closed this week", one decision
-// opened with its files and trail. It sends his answer, "Change my answer"
-// and the notice's Undo through the same door.
+// The main process's side of the Decisions tab (Batch 36; spec, "Decisions").
+// It reads decisions only through the window's own door, src/store/decide.ts,
+// as you in the window, and builds what the tab shows: the open ones grouped by
+// name, "Closed this week", one decision opened with its files and trail. It
+// sends your answer, "Change my answer" and the notice's Undo through the same
+// door.
 //
 // Nothing here approves a task, changes a guard or starts a session: an
 // answer is kept on the decision (and the store notes it on its task's
@@ -20,9 +20,9 @@ import { forWindow } from "./said.ts";
 import { isId, YOU } from "./you.ts";
 
 /**
- * Who asked or closed, as he reads it: an agent's name only for a session
+ * Who asked or closed, as you read it: an agent's name only for a session
  * Brega started; "Your session" for one it didn't, as Review does: Brega
- * can't know which agent ran there. "You" for his own answer. One with the
+ * can't know which agent ran there. "You" for your own answer. One with the
  * mark is "A run nobody watched", as its row says (B36-S5).
  */
 export function whoWords(by: By): string {
@@ -34,7 +34,7 @@ export function whoWords(by: By): string {
 /** Open, with no ask, replace or confirm for LIMITS.decisionStaleDays or more: how many whole days (the store's count). Null otherwise. */
 export const notConfirmedDays = (decision: Pick<Decision, "state" | "touchedAt">, now: Date): number | null => storeNotConfirmed(decision, now.toISOString());
 
-/** When it left the open list: his answer's moment while it is only answered, else when an agent closed it. */
+/** When it left the open list: the moment of your answer while it is only answered, else when an agent closed it. */
 const closedMoment = (d: Decision): string => (d.state === "answered" ? (d.answer?.at ?? d.askedAt) : (d.closedAt ?? d.askedAt));
 
 /** A decision as a row on the tab. */
@@ -56,7 +56,7 @@ export function decisionRow(d: Decision, now: Date): DecisionRow {
   if (d.answer) {
     const option = d.answer.option;
     row.answer = { option, optionName: option === null ? null : (d.options[option]?.name ?? null), wasPick: option !== null && option === d.pick, read: d.answer.readAt !== null };
-    // Recorded through a session he opened (Batch 37): the row says so.
+    // Recorded through a session you opened (Batch 37): the row says so.
     if (d.answer.through === "session") row.answer.through = "session";
   }
   if (d.state === "answered") return { ...row, closedBy: "You", closedAt: closedMoment(d), closedHow: "answered", closedWhy: null };
@@ -67,12 +67,12 @@ export function decisionRow(d: Decision, now: Date): DecisionRow {
  * The tab's two parts, from the window's door: the open decisions by name,
  * each group oldest first and the group with the oldest decision first; and
  * the answered, done and withdrawn ones of the last week, newest first. The
- * count on the tab is the open ones: those that wait for his answer.
+ * count on the tab is the open ones: those that wait for your answer.
  */
 export function decisionsTab(store: Store, actor: Actor, now: Date): { count: number; groups: DecisionGroup[]; closed: DecisionRow[] } {
   const { open, closedThisWeek } = windowDecisions(store, actor);
   const waiting = open.filter((d) => d.state === "open");
-  // An answered one is "closed" to him: it left the open list for the closed line.
+  // An answered one is "closed" to you: it left the open list for the closed line.
   const seen = new Set<number>();
   const closed = [...open.filter((d) => d.state !== "open"), ...closedThisWeek].filter((d) => !seen.has(d.id) && seen.add(d.id));
   const byAsked = (a: Decision, b: Decision) => (a.askedAt < b.askedAt ? -1 : a.askedAt > b.askedAt ? 1 : a.id - b.id);
@@ -119,14 +119,14 @@ export function decisionDetail(store: Store, id: unknown, now: Date, places: Lin
   };
 }
 
-/** Said when his click came after the decision's words were replaced: nothing was answered (the store's words). */
+/** Said when your click came after the decision's words were replaced: nothing was answered (the store's words). */
 export { WORDS_CHANGED };
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const refuse = (message: string): ActionResult => ({ ok: false, code: "invalid", message });
 
 /**
- * His answer, "Change my answer", or the notice's Undo, as the window sent
+ * Your answer, "Change my answer", or the notice's Undo, as the window sent
  * it: checked here, and again by the store. An answer whose words were
  * replaced since the window showed them is refused, once, with `changed`.
  */

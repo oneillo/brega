@@ -26,9 +26,11 @@
 // A step that can't be done says why in one plain line, and the others
 // still run and say what they did.
 //
-// Pointed at a data folder sealed when the tasks moved to a new one (Batch
-// 19; DATA_DIR_ENV naming the old folder), it does nothing and says so,
-// installing or uninstalling: it never follows the move by itself.
+// On a data folder sealed when the tasks moved to a new one (Batch 19), it
+// does nothing and says so, installing or uninstalling: it never follows the
+// move by itself. Given one of the test settings that would have it act
+// somewhere else, the app people install does nothing and says so too
+// (refused-settings.ts).
 //
 // Exit codes: 0 all done, 2 something went wrong (a plain line on stderr says
 // what). It never exits 1.
@@ -37,10 +39,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { APP_NAME, CONNECTOR } from "../name.ts";
-import { databaseFile, dataFolder, DATA_DIR_ENV } from "../store/index.ts";
+import { refusedPlaces } from "../refused-settings.ts";
+import { databaseFile, dataFolder } from "../store/index.ts";
 import { sealedFile } from "../store/db.ts";
 import { turnOff } from "../launch/own-scheduler.ts";
-import { appParts, claudeCommand, commandLink, installedApp, openApp, plainEnv, PlaceError, tilde, type AppParts } from "./places.ts";
+import { SEALED_ADVICE } from "../test-settings.ts";
+import { appParts, claudeCommand, commandLink, installedApp, mayStopScheduler, openApp, plainEnv, PlaceError, refuseTestCopy, tilde, type AppParts } from "./places.ts";
 import { connectorOwner, REMOVE_IT, whoseWords, type ConnectorOwner } from "./connector-owner.ts";
 
 const FAILED = 2;
@@ -306,7 +310,7 @@ function uninstall(env: NodeJS.ProcessEnv): Outcome {
   });
 
   // Before the app goes, so it never runs a removed app: unloaded, then its file removed.
-  step(outcome, `remove ${APP_NAME}'s own scheduler for hand-offs`, () => (turnOff(env) ? `Removed ${APP_NAME}'s own scheduler for hand-offs.` : null));
+  step(outcome, `remove ${APP_NAME}'s own scheduler for hand-offs`, () => (mayStopScheduler(env) && turnOff(env) ? `Removed ${APP_NAME}'s own scheduler for hand-offs.` : null));
 
   step(outcome, `remove the tasks command from ${tilde(dirname(link))}`, () => {
     let target: string;
@@ -353,7 +357,7 @@ function refuseSealed(env: NodeJS.ProcessEnv): void {
   const data = dataFolder(env);
   if (sealedFile(databaseFile(data))) {
     throw new SetupError(
-      `${tilde(data)} holds your tasks as they were before they moved to a new folder, sealed so nothing more is written there. Setup changed nothing. Point ${DATA_DIR_ENV} at the new folder, or leave it unset.`,
+      `${tilde(data)} holds your tasks as they were before they moved to a new folder, sealed so nothing more is written there. Setup changed nothing. ${SEALED_ADVICE}`,
     );
   }
 }
@@ -370,6 +374,9 @@ function main(argv: string[]): number {
   }
   let outcome: Outcome;
   try {
+    const refused = refusedPlaces(process.env);
+    if (refused !== null) throw new SetupError(refused);
+    refuseTestCopy(process.env);
     refuseSealed(process.env);
     outcome = removing ? uninstall(process.env) : install(process.env);
   } catch (error) {

@@ -12,7 +12,7 @@
 // other window-only door, src/store/approve.ts. "Dismiss" is a change (drop).
 //
 // Since Batch 34, reminderAnswers answers the three actions on a reminder
-// waiting for his OK: Approve (sent through the bridge to Reminders, only if
+// waiting for your OK: Approve (sent through the bridge to Reminders, only if
 // it is still what the opened view showed), Dismiss, and the notice's Undo
 // after Dismiss, which puts back the copy kept here: the window sends only
 // the number, never the words. Approving never asks macOS for access.
@@ -98,7 +98,7 @@ export function whatTheAgentDid(store: Store, actor: Actor, task: Task): string 
   return finishingWords(store.trail(actor, task.id));
 }
 
-// Reminders waiting for his OK (Batch 34) -------------------------------------------
+// Reminders waiting for your OK (Batch 34) -------------------------------------------
 
 const REMINDER_OPS = ["approve-reminder", "dismiss-reminder", "undo-dismiss-reminder"];
 

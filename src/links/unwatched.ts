@@ -10,8 +10,8 @@
 // src/main/links.ts) and in the window (src/renderer/links/). The line above
 // Start (src/renderer/start/) keys on the same lines, a change by a session
 // nobody watched, but stays after their edit: the run's words may still be in
-// what the next agent reads. It also counts a change by a session he started
-// with the mark, which leaves links on (B36-S6: only the fence).
+// what the next agent reads. It also counts a change by a session the person
+// started with the mark, which leaves links on (B36-S6: only the fence).
 //
 // - A run that only wrote on the trail changed no words a link comes from,
 //   so it leaves them on.

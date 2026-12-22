@@ -1,5 +1,5 @@
-// Reminders that wait for his OK (Batch 34): a run nobody watched adds one,
-// and only the window sees it whole, approves it (it goes to Reminders, to
+// Reminders that wait for the person's OK (Batch 34): a run nobody watched adds
+// one, and only the window sees it whole, approves it (it goes to Reminders, to
 // the list it was added for, and leaves Brega), dismisses it (its words
 // leave the file) or brings it back with Undo. The file's new layout step
 // keeps a copy of the file before it changes anything. Every test uses a

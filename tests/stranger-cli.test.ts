@@ -86,7 +86,8 @@ test("on a Mac with Rex and Claude Code but no work-folder file, a hand-off does
   assert.deepEqual([first.code, first.out, first.err], [2, "", `Couldn't start Writer on ${task.ref}: ${NEEDS_WORK_FOLDER}. It will be tried again at the next check.\n`]);
   const second = tasks(mac.data, ["start-handoffs"], env);
   assert.deepEqual([second.code, second.out, second.err], [2, "", `Couldn't start Writer on ${task.ref}: ${NEEDS_WORK_FOLDER}. It is back with you.\n`]);
-  assert.equal(NEEDS_WORK_FOLDER, "hand-offs need a work-folder file naming a folder inside your home folder");
+  // What you can do, in the words Settings uses, not a file you never see (B40-5).
+  assert.equal(NEEDS_WORK_FOLDER, "choose where sessions work first, in Brega's Settings");
   const now = store.getTask(YOU, task.id);
   assert.deepEqual([now.status, now.who, now.handoffAt], ["open", null, null], "back with you");
   assert.equal(stand.rexState().panes.length, 0, "nothing opened in Rex");

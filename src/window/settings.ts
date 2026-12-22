@@ -41,11 +41,11 @@ export interface ListShown {
   gone: boolean;
 }
 
-/** The Reminders part: both rows, his lists for the menus, and one line, if any. */
+/** The Reminders part: both rows, the person's lists for the menus, and one line, if any. */
 export interface RemindersShown {
   personal: ListShown | null;
   shared: ListShown | null;
-  /** Every list of his, for the menus. Null until Brega has access (or while Reminders can't be asked). */
+  /** Every list the person has, for the menus. Null until Brega has access (or while Reminders can't be asked). */
   lists: ReminderList[] | null;
   /** One line: no access, Reminders couldn't be reached, or a new list's name refused. */
   message: string | null;
@@ -56,8 +56,9 @@ export interface RemindersShown {
  * else sent with them is ignored.
  * - none: None.
  * - ask: "Choose a list…", before Brega has access: asks macOS, then the menu fills.
- * - list: one of his lists, by its ID; it must be one Reminders has now.
- * - new: a new list with the name he typed.
+ * - list: one of the person's lists, by its ID; it must be one Reminders has
+ *   now.
+ * - new: a new list with the name the person typed.
  */
 export type ListChoice = { kind: "none" } | { kind: "ask" } | { kind: "list"; id: string } | { kind: "new"; name: string };
 
@@ -161,8 +162,8 @@ function reason(why: WorkFolderRefusal, folder: string): string {
 
 /**
  * The folder chosen can't be used any more (B39-5): it was renamed or moved,
- * say. `folder` is as the file names it ("~/Projects"). Sessions he starts
- * work in the home folder meanwhile, so it says so.
+ * say. `folder` is as the file names it ("~/Projects"). Sessions the person
+ * starts work in the home folder meanwhile, so it says so.
  */
 export function lostWords(why: WorkFolderRefusal, folder: string): string {
   const what = why === "missing" ? "isn't there any more." : `can't be used: ${why === "not-full" ? "it isn't a full path." : reason(why, folder)}`;
@@ -206,7 +207,7 @@ export const REMINDERS_WORDS = {
   cancelName: (row: string) => `Cancel the new ${row.toLowerCase()}`,
 } as const;
 
-/** Brega has no access to Reminders: refused, turned off, or not his to give. */
+/** Brega has no access to Reminders: refused, turned off, or not the person's to give. */
 export const NO_ACCESS = `${APP_NAME} has no access to Reminders. Turn it on in System Settings > Privacy & Security > Reminders.`;
 
 /**
@@ -239,6 +240,11 @@ export const SCHEDULER_WORDS = {
     none: "Handed-off tasks won't start on their own.",
     "no-app": `Handed-off tasks won't start on their own. To turn this on, put ${APP_NAME} in Applications first.`,
   } satisfies Record<SchedulerState, string>,
+  /**
+   * In the place of notes.own while no folder is chosen above, as on a new Mac: a hand-off never starts in the home folder (B40-5).
+   * "hand-offs" with a hyphen that never breaks the line (U+2011), so Settings' fixed width doesn't split the word (B40R-8).
+   */
+  ownNoFolder: `${APP_NAME} checks every 30 minutes, also while its window is closed, but hand\u2011offs wait until you choose a folder above.`,
   /** A second line, while the last check couldn't do its work (B39-3). The same words in doctor. */
   held: {
     "usage-unread": "At the last check, Claude Code's usage couldn't be read, so hand-offs wait. Is it signed in with your plan?",

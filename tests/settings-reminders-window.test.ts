@@ -6,10 +6,10 @@
 // - Both rows start at None, with the line about sharing, and opening
 //   Settings never asks for access; the main window alone never reaches
 //   Reminders at all.
-// - "Choose a list…" asks, then his lists fill the menus; a pick and a new
+// - "Choose a list…" asks, then your lists fill the menus; a pick and a new
 //   list are kept by ID, and the window stays as tall as its words.
 // - A rename shows, a gone list shows as gone, refused access says so.
-// - The page's script alone can't pick: only after his click or key press.
+// - The page's script alone can't pick: only after your click or key press.
 // - VoiceOver names each control, and Escape and Command-W still close Settings.
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
@@ -65,7 +65,7 @@ const row = (page: Page, role: "personal" | "shared") =>
 /** The line under the rows, if it shows. */
 const said = (page: Page) => page.evaluate(() => ((document.getElementById("reminders-said") as HTMLElement).hidden ? null : document.getElementById("reminders-said")!.textContent));
 
-/** His pick in a row's menu: a click in the window first (his hand), then the menu's entry. Waits for the answer. */
+/** Your pick in a row's menu: a click in the window first (your hand), then the menu's entry. Waits for the answer. */
 async function pick(page: Page, role: "personal" | "shared", value: string): Promise<void> {
   await page.click(`#list-${role}-label`);
   await page.selectOption(`#list-${role}`, value);
@@ -193,7 +193,7 @@ test("a rename in Reminders shows, a list gone shows as gone and stays picked, a
 test("refused at the first pick: one line says so; the page's script alone can't pick, only after his click or key press", async (t) => {
   const { app, folder, ops } = await launch(t, { askAnswer: "denied" });
   await chooseMenu(app, "settings");
-  // Driven from the main process only, so nothing counts as his click in the page (the test driver's own reads would).
+  // Driven from the main process only, so nothing counts as your click in the page (the test driver's own reads would).
   const settingsScript = <T>(js: string) =>
     app.evaluate(({ BrowserWindow }, code) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith("/settings.html"))?.webContents.executeJavaScript(code, false), js) as Promise<T>;
   await eventually(async () => (await settingsScript<boolean | undefined>("document.getElementById('reminders').hasAttribute('data-drawn')")) === true, 5_000, "Settings");

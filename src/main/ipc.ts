@@ -7,6 +7,7 @@ import { dataFolder, StoreError, today as todayOf, type Store, type Task, type T
 import { LIMITS } from "../store/inputs.ts";
 import { markOpened } from "../store/opened.ts";
 import { listAgents, startWith, wordGuess } from "../launch/agents.ts";
+import { testSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 import { CHANNELS, menuStateOf, type ActionResult, type Change, type ChangeResult, type Detail, type View, type ViewRequest } from "../window/contract.ts";
 import { FILE_STAYED_BUSY } from "../window/words.ts";
@@ -34,30 +35,26 @@ function taskId(value: unknown): TaskId {
 
 const WHOSE = ["mine", "agents", "all"];
 
-/** Under the test runner only: a region for the Mac, so a test can give the window one apart from its language. The installed app takes no setting. */
-export const REGION_ENV = "TASKS_TEST_REGION";
-
 /**
  * The Mac's region, which sets how it writes a date ("12/1" or "1/12"), as
  * Electron reads it: it can differ from the language the window is in
- * (review B12-R3).
+ * (review B12-R3). Under the test runner a test may give the window another;
+ * the installed app takes no setting.
  */
 export function macRegion(env: NodeJS.ProcessEnv = process.env): string {
-  const stand = underTest(env) ? env[REGION_ENV] : undefined;
+  const stand = underTest(env) ? testSetting(env, "region") : undefined;
   return stand || app.getSystemLocale();
 }
 
 /**
- * Under the test runner only: the time the window goes by, as "2026-11-18T09:00"
- * (the Mac's own time), read at every look, so a test can fix the day the
- * scene and the list's groups go by, and move it past midnight while the app
- * runs (Batch 16, item 3). The installed app takes no setting.
+ * The time the window goes by: the Mac's clock. Under the test runner only,
+ * the test's, as "2026-11-18T09:00" (the Mac's own time), read at every look,
+ * so a test can fix the day the scene and the list's groups go by, and move
+ * it past midnight while the app runs (Batch 16, item 3). The installed app
+ * takes no setting.
  */
-export const NOW_ENV = "TASKS_TEST_NOW";
-
-/** The time the window goes by: the Mac's clock, or the test's. */
 export function windowClock(env: NodeJS.ProcessEnv = process.env): Date {
-  const stand = underTest(env) ? env[NOW_ENV] : undefined;
+  const stand = underTest(env) ? testSetting(env, "now") : undefined;
   const at = stand ? new Date(stand) : null;
   return at && !Number.isNaN(at.getTime()) ? at : new Date();
 }
@@ -255,7 +252,7 @@ export function answerWindow(
     }),
   );
   ipcMain.handle(CHANNELS.showInRex, guard((sessionId: unknown) => starting.showInRex(sessionId)));
-  // A reminder waiting for his OK (Batch 34): Approve sends it through the
+  // A reminder waiting for your OK (Batch 34): Approve sends it through the
   // bridge, which can take a while, so like Start it waits for the writes
   // before it, without holding the line for the ones after.
   const reminders = reminderAnswers(store, () => openBridge(dataFolder()), reminderLists);
@@ -277,7 +274,7 @@ export function answerWindow(
   );
   // A link in a task's notes (Batch 9, item 8: src/main/links.ts). It changes nothing in the store.
   ipcMain.handle(CHANNELS.openLink, guard((id: unknown, target: unknown) => openLink(store, id, target)));
-  // The Decisions tab (Batch 36: src/main/decisions.ts). Only his click in
+  // The Decisions tab (Batch 36: src/main/decisions.ts). Only your click in
   // the window answers: nothing here approves a task or starts a session.
   // Opening a decision marks nothing.
   ipcMain.handle(CHANNELS.decision, guard((id: unknown) => decisionDetail(store, id, clock())));
@@ -291,14 +288,14 @@ export function answerWindow(
       }, () => STAYED_BUSY),
     ),
   );
-  // One of a decision's files, as a task's links: for his click, checked again, never from a run nobody watched (src/main/links.ts).
+  // One of a decision's files, as a task's links: for your click, checked again, never from a run nobody watched (src/main/links.ts).
   ipcMain.handle(CHANNELS.openDecisionFile, guard((id: unknown, target: unknown) => openDecisionFile(store, id, target)));
   // What the Task menu's items have to act on (Batch 11, G-10), told only when it changes.
   ipcMain.on(CHANNELS.menuState, (event, state: unknown) => {
     if (!isOurs(event) || !record(state)) return;
     taskMenuState(menuStateOf(state));
   });
-  // He opened a task (Batch 29): an agent's task loses its New mark for good.
+  // You opened a task (Batch 29): an agent's task loses its New mark for good.
   // The page has already taken the mark off; this writes it down, in its turn.
   ipcMain.on(CHANNELS.opened, (event, id: unknown) => {
     if (!isOurs(event) || !isId(id)) return;

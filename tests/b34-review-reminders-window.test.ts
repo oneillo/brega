@@ -1,6 +1,6 @@
-// Batch 34, item 2: reminders waiting for his OK, in Review, in the real app,
-// hidden, on a throwaway data folder with two made-up lists picked and the
-// stand-in for Reminders (nothing reaches Apple Reminders, nothing asks
+// Batch 34, item 2: reminders waiting for the person's OK, in Review, in the
+// real app, hidden, on a throwaway data folder with two made-up lists picked
+// and the stand-in for Reminders (nothing reaches Apple Reminders, nothing asks
 // macOS for access, nothing takes the Mac's focus).
 // - The row: under "Waiting for your OK", among the waiting tasks by when
 //   each came, with "For Reminders", its list's name, its day and time; the
@@ -182,8 +182,8 @@ test("changed by its session while open, the view shows the new text and says it
 });
 
 // Security review B34-S2: one click on Approve, once the view redrew with the
-// new text, must not send words he may not have reread. The first press is
-// refused and says so; only a press after that refusal sends what it left on
+// new text, must not send words the person may not have reread. The first press
+// is refused and says so; only a press after that refusal sends what it left on
 // screen, and a change after that is refused again.
 test("changed by its session while open, the first Approve sends nothing and says so; the next sends the text on screen", async (t) => {
   let id = 0;
@@ -219,9 +219,9 @@ test("changed by its session while open, the first Approve sends nothing and say
 // Security retest of B34-S2: a double click on Approve, a habit some people
 // have, once the view shows a change. Its first click is refused; the
 // refusal redraws the view in well under a double click's interval, Approve
-// doesn't move, so the second click lands and sends the new words, which he
-// may never have read. Clicked as a person double-clicks: the second press
-// 200 ms after the first, with the double click's count.
+// doesn't move, so the second click lands and sends the new words, which the
+// person may never have read. Clicked as a person double-clicks: the second
+// press 200 ms after the first, with the double click's count.
 test("changed by its session while open, a double click on Approve sends nothing (security retest B34-S2)", async (t) => {
   let id = 0;
   const { page, store, run, standIn } = await openReview(t, async (s, r) => {

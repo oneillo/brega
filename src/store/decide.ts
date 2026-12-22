@@ -1,12 +1,13 @@
-// His answer to a decision (Batch 36; spec, "Decisions: the calls only he
-// can make"), and what the Decisions tab reads.
+// Your answer to a decision (Batch 36; spec, "Decisions"), and what the
+// Decisions tab reads.
 //
 // This is its own door, kept off the Store interface and out of the agents'
 // doors (decisions.ts): only the window imports it. Nothing the command line
 // or the connector loads can reach this file (tests/store-doors.test.ts walks
 // their imports to prove it), and no other file writes an answer (the same
-// test checks) but answer-session.ts, for his answer recorded through a
-// session he opened (Batch 37), which the connector alone reaches. It opens its own short connection to the store's file.
+// test checks) but answer-session.ts, for your answer recorded through a
+// session you opened (Batch 37), which the connector alone reaches. It opens
+// its own short connection to the store's file.
 //
 // The rules:
 // - You answer here, in the window: an option (the pick, or another) or
@@ -84,8 +85,8 @@ function settled(d: Decision): string | null {
 }
 
 /**
- * What his choice was: "Chose 2." or "Sent thoughts only.", the option by its
- * number only, so an option's name can't read as his words (B36-S4).
+ * What your choice was: "Chose 2." or "Sent thoughts only.", the option by its
+ * number only, so an option's name can't read as your words (B36-S4).
  */
 function choiceWords(option: number | null): string {
   return option === null ? "Sent thoughts only." : `Chose ${option + 1}.`;
@@ -117,7 +118,7 @@ export function answerDecision(store: Store, actor: Actor, id: DecisionId, answe
       db.prepare(
         "UPDATE decisions SET state = 'answered', answer_option = ?, answer_words = ?, answer_at = ?, answer_by_kind = ?, answer_by_via = ?, answer_through = NULL, answer_key = NULL WHERE id = ?",
       ).run(option, words, at, by.kind, by.via, id);
-      // His words on a line of their own, after a label no agent's words come before.
+      // Your words on a line of their own, after a label no agent's words come before.
       const line = `${choiceWords(option)}${words === "" ? "" : `\nYour words: ${words}`}`;
       addDecisionTrail(db, id, at, by, changing ? "answer_changed" : "answered", line);
       if (d.taskId !== null) {

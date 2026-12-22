@@ -10,22 +10,45 @@
 //
 // In the repo, bin/tasks and the tests still run the command line and the
 // connector from src/ on Homebrew's Node.
+//
+//   node scripts/build.mjs                          into dist/
+//   node scripts/build.mjs --shipped --out <folder> as the app people install,
+//                                                   which scripts/package.mjs runs
+//
+// The build in dist/ takes the settings tests and trial runs use
+// (src/test-settings.ts). With --shipped, src/test-settings.shipped.ts goes in
+// that file's place in every program, so the code that reads them isn't in
+// the build at all (security review, W-10), and the build is refused if a
+// setting's name is still in it.
 import { build } from "esbuild";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { TEST_ONLY } from "../src/test-settings.ts";
+import { noTestSettings } from "./no-test-settings.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dist = join(root, "dist");
+const shipped = process.argv.includes("--shipped");
+const outAt = process.argv.indexOf("--out");
+if (shipped !== outAt > 0 || (shipped && !process.argv[outAt + 1])) {
+  console.error("Give --shipped and --out <folder> together, or neither.");
+  process.exit(1);
+}
+// Never dist/ for the shipped build, nor any folder already there: the tests run what is in dist/.
+const dist = shipped ? resolve(process.argv[outAt + 1]) : join(root, "dist");
 const src = (path) => join(root, "src", path);
 
+if (shipped && existsSync(dist)) {
+  console.error(`${dist} is already there. Name a new folder for the shipped build.`);
+  process.exit(1);
+}
 rmSync(dist, { recursive: true, force: true });
-mkdirSync(dist);
+mkdirSync(dist, { recursive: true });
 
-const common = { bundle: true, sourcemap: true, logLevel: "warning", absWorkingDir: root };
+const common = { bundle: true, sourcemap: true, logLevel: "warning", absWorkingDir: root, plugins: shipped ? [noTestSettings] : [] };
 const node = { ...common, platform: "node", format: "cjs", target: "node24", external: ["electron"] };
 // The scene in the empty pane is an SVG file, bundled as text (src/renderer/shell/scene.ts).
 const browser = { ...common, platform: "browser", format: "iife", target: "chrome140", loader: { ".svg": "text" } };
@@ -58,6 +81,19 @@ await Promise.all([
   // The program in a started session's Rex pane (src/launch/pane.ts).
   build({ ...node, entryPoints: [src("launch/pane.ts")], outfile: join(dist, "pane.cjs") }),
 ]);
+
+// The shipped build names no test setting, but for the four it stops at
+// (src/refused-settings.ts), of which the window's program stops at one: the
+// data folder.
+if (shipped) {
+  const { dataDir, ...notTheFolder } = TEST_ONLY;
+  const { apps, bin, claude, ...ignored } = notTheFolder;
+  for (const file of readdirSync(dist).filter((f) => /\.c?js$/.test(f))) {
+    const text = readFileSync(join(dist, file), "utf8");
+    const named = Object.values(file === "main.cjs" ? notTheFolder : ignored).filter((name) => text.includes(name));
+    if (named.length > 0) throw new Error(`The shipped build still names ${named.join(", ")} in ${file}: read it through src/test-settings.ts.`);
+  }
+}
 
 // Only the app's own script may run in its window. For a page loaded from a
 // file, "scripts from this site" would let in any script file on the disk,

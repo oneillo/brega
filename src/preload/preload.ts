@@ -12,7 +12,7 @@ const byHisHand = () => navigator.userActivation?.isActive === true;
 
 const notClicked: ActionResult = { ok: false, code: "invalid", message: "A link opens only when you click it." };
 
-/** An answer to a decision goes only with his own click or key press on its button (Batch 36): never from the page's script alone. */
+/** An answer to a decision goes only with the person's own click or key press on its button (Batch 36): never from the page's script alone. */
 const notAnswered: ActionResult = { ok: false, code: "invalid", message: "An answer goes only when you click it." };
 
 const api: WindowApi = {

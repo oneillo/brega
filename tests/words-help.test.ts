@@ -58,17 +58,18 @@ test("Help says what it left out, in a few plain words each", () => {
   // kept to six short lines, brought Help from 1,399 to 1,627, so the cap was 1,630. Batch 34's security
   // review (B34-S1) asks Help to say in one sentence that a session started with the nobody-watching mark
   // can't write to Reminders: 17 words, to 1,644, so the cap was 1,647.
-  // Batch 36 (roadmap item 3; spec.md, "Decisions: the calls only he can make") asks Help to explain the
-  // Decisions tab to a newcomer: what a decision is and isn't, the nine reasons by name, what each holds,
-  // the three ways to answer with Undo and "Change my answer", what an answer does and doesn't do, "Closed
-  // this week", "Not confirmed" and the caps. Its part, six short lines, and the tab in "Your lists" and the
-  // keys, less a repeated line in Agents, brought Help from 1,644 to 1,875 once the keys table has
-  // Command-3 for Decisions (1,873 before), so the cap is now 1,878. The rest of Help is held word for word
-  // by other tests, so it was not cut to make room.
-  // Batch 37 (roadmap item 1; spec.md, "On his phone") asks Help to say a session he opened can record his
-  // answer, how it is marked, who can't (the asker, a session Brega started, a relay's, the command line),
-  // the three window-only reasons, and that the mark can be got round by a session with a shell. One line
-  // in place of "Only you answer, here", cut to its shortest: 1,875 to 1,915, so the cap is now 1,918.
+  // Batch 36 (roadmap item 3; spec.md, "Decisions") asks Help to explain the Decisions tab to a newcomer:
+  // what a decision is and isn't, the nine reasons by name, what each holds, the three ways to answer with
+  // Undo and "Change my answer", what an answer does and doesn't do, "Closed this week", "Not confirmed"
+  // and the caps. Its part, six short lines, and the tab in "Your lists" and the keys, less a repeated
+  // line in Agents, brought Help from 1,644 to 1,875 once the keys table has Command-3 for Decisions
+  // (1,873 before), so the cap is now 1,878. The rest of Help is held word for word by other tests, so it
+  // was not cut to make room.
+  // Batch 37 (roadmap item 1; spec.md, the phone part of "Decisions") asks Help to say a session you
+  // opened can record your answer, how it is marked, who can't (the asker, a session Brega started, a
+  // relay's, the command line), the three window-only reasons, and that the mark can be got round by a
+  // session with a shell. One line in place of "Only you answer, here", cut to its shortest: 1,875 to
+  // 1,915, so the cap is now 1,918.
   // Batch 38 (roadmap item 1) gives Brega a scheduler of its own, one switch in Settings, and asks Help
   // to name it: one sentence after the hand-off line, "Brega does, once you turn on Start hand-offs at
   // their time in Settings." 1,918 to 1,931, so the cap was 1,931.

@@ -159,7 +159,7 @@ test("undoing a due-day change puts the task back in its place in its day, as th
   const { app, page, store } = await launchApp(t, {
     prepare: (s) => {
       for (const title of ["First", "Second", "Third"]) s.addTask(CLI, { title, due: TODAY });
-      s.moveTask(CLI, 2, 3); // He drags Second above Third.
+      s.moveTask(CLI, 2, 3); // The person drags Second above Third.
     },
   });
   const order = () =>

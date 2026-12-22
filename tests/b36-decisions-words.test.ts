@@ -1,15 +1,15 @@
 // Batch 36, item 3: the README and Help explain decisions to a newcomer
-// (spec.md, "Decisions: the calls only he can make"). What a decision is and
-// isn't (not a task; tasks still have no projects), the nine reasons in the
-// words the window shows, that every other call is the agent's to make and
-// write down, how to answer, "Closed this week", "Not confirmed", what an
-// answer does and doesn't do, that only the window answers, and the caps,
-// with the code's numbers. The phone part is planned only, so neither says
-// a session can answer.
+// (spec.md, "Decisions"). What a decision is and isn't (not a task; tasks still
+// have no projects), the nine reasons in the words the window shows, that every
+// other call is the agent's to make and write down, how to answer, "Closed this
+// week", "Not confirmed", what an answer does and doesn't do, that only the
+// window answers, and the caps, with the code's numbers. The phone part is
+// planned only, so neither says a session can answer.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { HELP_BODY } from "../src/renderer/help/page.ts";
+import { HELP_BODY, WINDOW_ONLY_SHOWN } from "../src/renderer/help/page.ts";
+import { WINDOW_ONLY_REASONS } from "../src/store/answer-session.ts";
 import { LIMITS } from "../src/store/inputs.ts";
 import { REASON_WORDS } from "../src/store/types.ts";
 
@@ -51,8 +51,10 @@ test("Help's Decisions part is in the contents and says what a newcomer needs, w
     "A task the decision names gets its ID and your words on its trail.",
     // Batch 37: the phone part.
     // B37-S5: the asker is known by its connector, so a resumed session is a new one.
-    "Away from the Mac, answer in a session you opened: it records your words, marked through a session.",
-    "Not one that asked it (a resumed one counts as new), one Brega started, a relay's or the tasks command, nor for data, guard or account calls.",
+    // B40-8: in two short lines, the three reasons by the names the window shows.
+    "Away from the Mac, a session you opened records your answer, marked through a session.",
+    "Not the asking session (resumed ones are new), one Brega started, a relay's or the tasks command.",
+    "Never for Deletes your data, Loosens a guard or New access to your accounts.",
     "A shell can get round a relay's mark.",
     `Closed this week lists answered and withdrawn ones, who closed them and why, for ${LIMITS.decisionClosedDays} days.`,
     `hasn't confirmed in ${LIMITS.decisionStaleDays} days says Not confirmed.`,
@@ -120,6 +122,12 @@ test("the README names the Decisions tab with the others, and the safety rules s
     text.includes("- **Only you answer a decision,** in the window, or in the chat of a session you opened yourself, which records your words as you typed them. An answer approves nothing, starts nothing and loosens no guard."),
     "the safety rules",
   );
+});
+
+test("Help names the reasons only the window answers as the window shows them, the ones a session's answer is refused for (B40-8)", () => {
+  assert.deepEqual(WINDOW_ONLY_SHOWN, WINDOW_ONLY_REASONS.map((r) => REASON_WORDS[r].shown), "the same three as the store refuses");
+  assert.ok(help().includes(`Never for ${WINDOW_ONLY_SHOWN.slice(0, -1).join(", ")} or ${WINDOW_ONLY_SHOWN.at(-1)}.`));
+  assert.ok(!help().includes("data, guard or account calls"), "not names of its own");
 });
 
 test("both say a session he opened records his answer, through a session (Batch 37)", () => {

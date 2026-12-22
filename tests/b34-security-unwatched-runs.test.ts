@@ -1,20 +1,20 @@
 // Security review of Batch 34 (security/reminders.md, B34-S1). A run nobody
 // watches that Brega didn't start has the tasks connector with no token: a
 // relay's lead and its sub-agents (started in Rex by the relay, all night,
-// with his own connectors), or any `claude` a script starts. The connector
-// takes every session with no token for one he started and watches, so the
-// reminders such a run adds go straight into Reminders, the shared list
-// included, with no OK. The spec and the README promise the opposite: "From
-// a run nobody watched, it waits for his OK."
+// with the person's own connectors), or any `claude` a script starts. The
+// connector takes every session with no token for one the person started and
+// watches, so the reminders such a run adds go straight into Reminders, the
+// shared list included, with no OK. The spec and the README promise the
+// opposite: "From a run nobody watched, it waits for his OK."
 //
-// The connector can't tell such a run from him at his keyboard unless the
-// program that starts it says so. This test names that mark
+// The connector can't tell such a run from the person at their keyboard unless
+// the program that starts it says so. This test names that mark
 // TASKS_NOBODY_WATCHING=1, set by the launcher in the session's environment
 // (the connector inherits it, and no tool can change it). The mark can only
 // take away, so an agent gains nothing by setting it. The fix may name it
 // otherwise, or the owner may decide such runs count as watched: then this
 // test goes, and the spec and README say so. Whatever the mark, nothing may
-// reach Reminders from such a run without his OK.
+// reach Reminders from such a run without the person's OK.
 //
 // A throwaway data folder and the stand-in for Reminders only.
 import test, { type TestContext } from "node:test";

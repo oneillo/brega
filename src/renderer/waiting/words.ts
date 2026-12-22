@@ -1,4 +1,4 @@
-// The words for a reminder waiting for his OK (Batch 34; spec, "Apple
+// The words for a reminder waiting for your OK (Batch 34; spec, "Apple
 // Reminders"): its row in Review, its opened view, and the notices. The main
 // process's answers (src/main/review.ts) use them too, so each is written once.
 import type { ListRole, ReminderRow } from "../../window/contract.ts";
@@ -18,7 +18,7 @@ const ROLE_NAMES: Readonly<Record<ListRole, string>> = { personal: "Personal lis
  */
 export const listWords = (row: Pick<ReminderRow, "listName" | "role">) => row.listName ?? `${ROLE_NAMES[row.role]} changed in Settings`;
 
-/** "Personal list in Reminders": the list's tooltip, so a name he gave says which of the two it is. */
+/** "Personal list in Reminders": the list's tooltip, so a name you gave says which of the two it is. */
 export const roleWords = (role: ListRole) => `${ROLE_NAMES[role]} in Reminders`;
 
 /** A time of day, "HH:MM", as the Mac writes one: "9:00 AM". */
@@ -46,7 +46,7 @@ export const notSentWords = (reason: string) => `Not sent: ${reason.replace(/\s+
 /** On its row and in the opened view, when an Approve began sending it and never came back (the app closed mid-send): it may be in Reminders already. */
 export const STALE_SEND_LINE = `${APP_NAME} closed while this was being sent. Check Reminders before you approve it again.`;
 
-/** In the opened view, once its session changed it while it was open, whether or not he pressed Approve. */
+/** In the opened view, once its session changed it while it was open, whether or not you pressed Approve. */
 export const CHANGED_LINE = "It changed since you opened it. This is the new text.";
 
 /** Approve's tooltip. */

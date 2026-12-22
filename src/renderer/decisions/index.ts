@@ -1,21 +1,20 @@
-// A decision, opened (Batch 36; spec, "Decisions: the calls only he can
-// make", "What he sees and does"), in #detail-decision. Its row is drawn by
-// the lists (src/renderer/lists/decision-rows.ts). Top to bottom: where it
-// stands; the question; its facts (its ID, what it is for, who asked and
-// when, the task it names); its files as buttons; why it's his call; what
-// waits; the pick and why; the two or three options; a box for his words;
+// A decision, opened (Batch 36; spec, "Decisions"), in #detail-decision. Its
+// row is drawn by the lists (src/renderer/lists/decision-rows.ts). Top to
+// bottom: where it stands; the question; its facts (its ID, what it is for, who
+// asked and when, the task it names); its files as buttons; why it's your call;
+// what waits; the pick and why; the two or three options; a box for your words;
 // then the trail.
 //
-// - He answers with one click: "OK, go with this" on the recommended option,
+// - You answer with one click: "OK, go with this" on the recommended option,
 //   "Choose this" on another, or "Send thoughts only". The words in the box
-//   go with whichever he clicks. No key presses them, as none presses
+//   go with whichever you click. No key presses them, as none presses
 //   Approve. The notice says so, with Undo.
-// - Until an agent has read his answer, "Change my answer" shows the
-//   options and the box again, with his words in it. Once read, Undo and
+// - Until an agent has read your answer, "Change my answer" shows the
+//   options and the box again, with your words in it. Once read, Undo and
 //   change are refused, and it says so.
-// - Each answer names the words he saw (their wordsAt, as first shown). If
-//   the agent replaced them while he had it open, the view shows the new
-//   words and says so in one line, and his next click is refused, once:
+// - Each answer names the words you saw (their wordsAt, as first shown). If
+//   the agent replaced them while you had it open, the view shows the new
+//   words and says so in one line, and your next click is refused, once:
 //   only a click after that refusal may answer the words it left on screen
 //   (as a waiting reminder's Approve, src/renderer/waiting/reminders.ts).
 //   After that refusal the answer buttons do nothing for SETTLE_MS, so a
@@ -60,10 +59,10 @@ import {
   changesWords,
   CHOOSE,
   KEEP_ANSWER,
-  letter,
   OK_PICK,
   OPTIONS_HEADING,
   optionButtonName,
+  optionNumber,
   readLine,
   reasonWords,
   RECOMMENDED,
@@ -91,7 +90,7 @@ export const NO_COMMAND_Z = "Command-Z doesn't take back an answer. Use Undo on 
  * an answer may name (wordsAt as first shown, until a refusal has shown
  * newer ones); whether a click was refused as changed; whether the next
  * drawing is the one that refusal left on screen; until when the answer
- * buttons wait; whether he is changing his answer, and what he has typed.
+ * buttons wait; whether you are changing your answer, and what you have typed.
  */
 const opened = { id: null as DecisionId | null, answerable: "", refused: false, takeNext: false, holdUntil: 0, changing: false, typed: "" };
 
@@ -104,7 +103,7 @@ export const holdAnswers = hold;
 let lastOpened = { target: "", at: 0 };
 const ONCE_MS = 800;
 
-/** Open one of its files, for his click: the main process checks it all again. */
+/** Open one of its files, for your click: the main process checks it all again. */
 function openFile(shell: Shell, id: DecisionId, link: Link): void {
   const now = performance.now();
   if (lastOpened.target === link.target && now - lastOpened.at < ONCE_MS) return;
@@ -127,7 +126,7 @@ function emptyBox(shell: Shell): void {
   if (box) box.value = "";
 }
 
-/** His answer: an option by its place, or thoughts only (null), with the box's words. */
+/** Your answer: an option by its place, or thoughts only (null), with the box's words. */
 async function answer(shell: Shell, decision: Decision, option: number | null): Promise<void> {
   if (opened.id !== decision.id || performance.now() < opened.holdUntil) return;
   const changing = decision.state === "answered";
@@ -156,7 +155,7 @@ async function answer(shell: Shell, decision: Decision, option: number | null): 
   else shell.say(answeredWords(decision.question), "worked", () => void undo(shell, decision));
 }
 
-/** The notice's Undo: back to waiting for his answer. Refused once an agent has read it. */
+/** The notice's Undo: back to waiting for your answer. Refused once an agent has read it. */
 async function undo(shell: Shell, decision: Decision): Promise<void> {
   shell.dropUndo();
   const result = await shell.api.decide({ op: "undo-answer", id: decision.id });
@@ -258,7 +257,7 @@ function filesPart(shell: Shell, detail: DecisionDetail): HTMLElement | null {
   return root;
 }
 
-/** The options, each a card: its letter and name, the pick marked, what it means and what it changes, and its button while he may answer. */
+/** The options, each a card: its number and name, the pick marked, what it means and what it changes, and its button while you may answer. */
 function optionsPart(shell: Shell, d: Decision, answering: boolean): HTMLElement {
   const list = make("ol", "decision-options");
   d.options.forEach((option, place) => {
@@ -267,7 +266,7 @@ function optionsPart(shell: Shell, d: Decision, answering: boolean): HTMLElement
     if (pick) card.classList.add("pick");
     if (d.answer?.option === place) card.classList.add("chosen");
     const head = make("div", "decision-option-head");
-    head.append(make("span", "decision-option-name", `${letter(place)}. ${option.name}`));
+    head.append(make("span", "decision-option-name", `${optionNumber(place)}. ${option.name}`));
     if (pick) head.append(make("span", "row-tag decision-recommended", RECOMMENDED));
     if (answering) {
       const label = pick ? OK_PICK : CHOOSE;
@@ -281,7 +280,7 @@ function optionsPart(shell: Shell, d: Decision, answering: boolean): HTMLElement
   return part("options", OPTIONS_HEADING, list);
 }
 
-/** The box for his words, and "Send thoughts only". */
+/** The box for your words, and "Send thoughts only". */
 function wordsPart(shell: Shell, d: Decision): HTMLElement {
   const box = make("textarea", "decision-words");
   box.rows = 3;
@@ -307,7 +306,7 @@ function wordsPart(shell: Shell, d: Decision): HTMLElement {
   return section;
 }
 
-/** His answer, as kept: what he chose, his words, when; then "Change my answer" until an agent reads it. */
+/** Your answer, as kept: what you chose, your words, when; then "Change my answer" until an agent reads it. */
 function answerPart(shell: Shell, detail: DecisionDetail, now: Date): HTMLElement | null {
   const d = detail.decision;
   const a = d.answer;
@@ -381,7 +380,7 @@ export function renderDecision(shell: Shell): void {
     hold();
   }
   if (d.state !== "answered" || !detail.canChangeAnswer) opened.changing = false;
-  // Keep what he typed across a redraw of the same decision only: words typed for one never go with another (B36-S1).
+  // Keep what you typed across a redraw of the same decision only: words typed for one never go with another (B36-S1).
   const box = drawn === String(d.id) ? root.querySelector<HTMLTextAreaElement>(".decision-words") : null;
   if (box) opened.typed = box.value;
   const had = root.contains(document.activeElement) ? ((document.activeElement as HTMLElement).dataset.focusKey ?? null) : null;
@@ -409,7 +408,7 @@ export function renderDecision(shell: Shell): void {
   view.append(whyPart, part("waits", WAITS_HEADING, make("p", "decision-text", d.whatWaits)));
   const answered = answerPart(shell, detail, now);
   if (answered && !opened.changing) view.append(answered);
-  // Answered: his answer stands in for the pick and the options, until he changes it. Withdrawn unanswered: they stay, to read.
+  // Answered: your answer stands in for the pick and the options, until you change it. Withdrawn unanswered: they stay, to read.
   if (!answered || opened.changing) {
     view.append(part("pick", recommendedWords(d.pick), make("p", "decision-text", d.pickWhy)));
     view.append(optionsPart(shell, d, answering));
@@ -424,6 +423,16 @@ export function renderDecision(shell: Shell): void {
     if (back) {
       back.focus({ preventScroll: true });
       if (caret && back instanceof HTMLTextAreaElement) back.setSelectionRange(caret[0] ?? null, caret[1] ?? null);
+    } else {
+      // Gone (answered: the answer buttons go): "Change my answer", else an
+      // answer button, else its first button, else its row. They settle there,
+      // so a quick second Return or Space acts on nothing (B40-4).
+      const to =
+        root.querySelector<HTMLElement>(".decision-change") ??
+        root.querySelector<HTMLElement>(".decision-answer") ??
+        root.querySelector<HTMLElement>("button") ??
+        shell.parts.view.querySelector<HTMLElement>(`.row[data-decision-id="${d.id}"]`);
+      landOn(to, { settle: SETTLE_MS });
     }
   }
 }

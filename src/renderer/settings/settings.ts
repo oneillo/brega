@@ -3,7 +3,7 @@
 // Reminders lists. The words are in
 // src/window/settings.ts. The folder's calls take nothing: the folder is
 // picked in the Mac's own picker, and judged and kept by the main process. A
-// list's row sends only what he picked in its menu, which the main process
+// list's row sends only what you picked in its menu, which the main process
 // checks (src/main/reminder-lists.ts).
 import type { ListRole } from "../../reminders/types.ts";
 import {
@@ -36,8 +36,13 @@ label.textContent = WORDS.label;
 choose.textContent = WORDS.choose;
 choose.setAttribute("aria-label", WORDS.chooseName);
 
+/** Whether a folder is chosen: without one, hand-offs wait, and the switch's line says so (B40-5). */
+let folderChosen = true;
+
 /** The folder now, and the line under it. */
 function draw(shown: WorkFolderShown): void {
+  folderChosen = shown.folder !== null;
+  if (schedulerNow !== null) drawScheduler(schedulerNow);
   value.textContent = shown.folder ?? WORDS.home;
   note.textContent = shown.folder === null ? WORDS.homeNote : WORDS.chosenNote;
   // A folder chosen that can't be used any more is told apart from none chosen (B39-5).
@@ -75,7 +80,7 @@ function drawScheduler(shown: SchedulerShown): void {
   schedulerNow = shown;
   schedulerSwitch.setAttribute("aria-checked", String(shown.on));
   schedulerSwitch.disabled = switching || !shown.canSwitch;
-  schedulerNote.textContent = SCHEDULER_WORDS.notes[shown.state];
+  schedulerNote.textContent = shown.state === "own" && !folderChosen ? SCHEDULER_WORDS.ownNoFolder : SCHEDULER_WORDS.notes[shown.state];
   // What the last check couldn't do: only ever one of a few fixed lines (B39-3).
   schedulerHeld.textContent = shown.held === null ? "" : SCHEDULER_WORDS.held[shown.held];
   schedulerHeld.hidden = shown.held === null;
@@ -100,7 +105,7 @@ schedulerSwitch.addEventListener("click", async () => {
   }
 });
 
-// The Reminders part (Batch 33). Each row's menu: None, his lists (once
+// The Reminders part (Batch 33). Each row's menu: None, your lists (once
 // Brega has access; before, the list kept, if any, and "Choose a list…",
 // whose pick is what asks macOS), and "New list…", which puts a name box in
 // the menu's place. Nothing here asks for access as the window opens.
@@ -185,7 +190,7 @@ function drawLists(shown: RemindersShown): void {
   part("reminders").dataset.drawn = "";
 }
 
-/** While his pick is kept: the menus wait, and the one he used keeps the keys after. */
+/** While your pick is kept: the menus wait, and the one you used keeps the keys after. */
 function wait(on: boolean): void {
   busy = on;
   for (const role of ROLES) {
@@ -231,7 +236,7 @@ for (const role of ROLES) {
   });
 }
 
-/** The part as it is now: names changed in Reminders show. Not while he picks or types a name. */
+/** The part as it is now: names changed in Reminders show. Not while you pick or type a name. */
 async function refreshLists(): Promise<void> {
   if (busy || ROLES.some((role) => !rows[role].form.hidden)) return;
   const shown = await window.settings.reminders();

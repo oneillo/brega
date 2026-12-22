@@ -52,7 +52,7 @@ function unwatchedRun(s: Setup, title = "Plan the week"): Actor & { kind: "start
   return asSession(s.store.startSession(HEARTBEAT, seed.id, "claude", { handoff: true }).session) as Actor & { kind: "started session" };
 }
 
-/** A session he started from the window: watched. */
+/** A session the person started from the window: watched. */
 function watchedRun(s: Setup, title = "Sort the garage"): Actor & { kind: "started session" } {
   const seed = s.store.addTask(window, { title });
   return asSession(s.store.startSession(window, seed.id, "claude").session) as Actor & { kind: "started session" };
@@ -96,7 +96,7 @@ test("a session he started himself adds straight to the list Settings names for 
   assert.equal(records[0]!.session_key, key);
   assert.equal(records[0]!.list_id, "list-1");
   assert.ok(!JSON.stringify(raw(s.folder, "SELECT * FROM reminder_records UNION ALL SELECT session_key, added, last_at, 0, 0 FROM reminder_counts")).includes("bins"));
-  // A session he started has no task, so no trail line anywhere.
+  // A session the person started has no task, so no trail line anywhere.
   assert.equal(raw(s.folder, "SELECT * FROM trail WHERE kind = 'note'").length, 0);
 });
 
@@ -168,10 +168,10 @@ test("no other session changes or withdraws it, and every refusal reads the same
   const writes = helperWrites(s).length;
 
   const tries: [Actor, string | null, string][] = [
-    [ownSession, newOwnSessionKey(), id], // another session he started (or this one's connector started again)
+    [ownSession, newOwnSessionKey(), id], // another session the person started (or this one's connector started again)
     [watched, mine, id], // a started session passing the key it copied: its key is its record
     [unwatched, mine, id],
-    [ownSession, mine, hers.id], // one his family wrote, in the same list
+    [ownSession, mine, hers.id], // one the person's family wrote, in the same list
     [ownSession, mine, otherList.id], // one in another list
     [ownSession, mine, "rem-404"], // one that doesn't exist
     [ownSession, mine, "R-1"], // a waiting one that doesn't exist
@@ -200,7 +200,7 @@ test("a run's waiting reminder is its own: another run, a watched session or one
   const changed = await changeReminder(s.store, s.bridge, run, null, "r-1", { title: "Order more coffee beans", day: "2026-11-15", time: "08:00" });
   assert.ok(changed.kind === "waiting");
   assert.deepEqual([changed.waiting.title, changed.waiting.time, changed.waiting.listId], ["Order more coffee beans", "08:00", "list-1"]);
-  // After its 15 minutes: no, though it still waits for his OK.
+  // After its 15 minutes: no, though it still waits for the person's OK.
   s.clock.advance(10 * MINUTE);
   await assert.rejects(changeReminder(s.store, s.bridge, run, null, "R-1", { title: "Late" }), { message: NOT_YOURS });
   await assert.rejects(deleteReminder(s.store, s.bridge, run, null, "R-1"), { message: NOT_YOURS });
@@ -374,7 +374,7 @@ test("a list swapped in Settings while a session runs: what it added before can'
   await assert.rejects(changeReminder(s.store, s.bridge, ownSession, key, id, { title: "Changed" }), { message: listChangedWords("personal") });
   await assert.rejects(deleteReminder(s.store, s.bridge, ownSession, key, id), { message: listChangedWords("personal") });
   assert.deepEqual(titles(s, "list-1"), ["Added before the swap"]);
-  // He swapped it, so the new list is the personal one now.
+  // The person swapped it, so the new list is the personal one now.
   await sent(s, ownSession, key, "personal", "After the swap");
   assert.deepEqual(titles(s, "list-3"), ["After the swap"]);
   // Swapped back: the old one is its own again, inside its 15 minutes.

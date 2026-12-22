@@ -188,7 +188,7 @@ test("the details of a task: how to answer a hand-back, a wide window's column, 
     for: document.querySelector("#detail .facts-waiting .waiting-for")!.textContent!,
     approveUnderNotes: document.querySelector("#detail .waiting-approve")!.getBoundingClientRect().top >= document.querySelector("#detail .edit-field-notes")!.getBoundingClientRect().bottom,
   }));
-  assert.match(box.made, /^Claude made it in a hand-off nobody watched, today, /);
+  assert.match(box.made, /^Claude made it in a run nobody watched, today, /);
   assert.equal(box.for, "Claude was working on Sort the inbox");
   for (const words of [box.made, box.for]) assert.doesNotMatch(words, /\b[ST]-\d+\b/, `"${words}" names no number`);
   assert.equal(box.approveUnderNotes, true, "Approve stays under the whole title and notes");

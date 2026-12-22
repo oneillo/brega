@@ -163,7 +163,7 @@ export function finishingWords(trail: readonly TrailEntry[]): string | null {
 export function howWords(by: By): string {
   switch (by.kind) {
     case "you":
-      // An answer to a decision a session he opened recorded from his words (Batch 37).
+      // An answer to a decision a session you opened recorded from your words (Batch 37).
       return by.via === "command line" ? "at the command line" : by.via === "connector" ? "through a session" : "";
     case "own session":
       // Its name, "Your session", says it (Batch 26, B-19); the tooltip has the long form.

@@ -1,9 +1,14 @@
 // Makes the Mac app, release/Brega.app (or in the folder given with --out),
-// from the Electron that npm installed and the files scripts/build.mjs put in
-// dist/ (./check builds them; this doesn't). Then install it with the setup
-// inside it:
+// from the Electron that npm installed and the code in src/, which it builds
+// itself (scripts/build.mjs --shipped), whatever is in dist/. Then install it
+// with the setup inside it:
 //   node scripts/package.mjs
 //   release/Brega.app/Contents/Resources/app/bin/setup
+//
+// That app takes none of the settings tests use (src/test-settings.ts). The
+// tests of an installed app need one that does: with --test-build it is made
+// from dist/ (./check builds it) instead, and marked TestBuild in its
+// Info.plist, which the app people install never has.
 //
 // The app gets its name, its fixed ID and the version from package.json, the
 // built files as plain files (so the connector and the command line run by
@@ -21,8 +26,9 @@
 // with plutil, the built files put in Resources/app, and the app signed.
 // Only tools that come with macOS are used (ditto, plutil, codesign).
 import { execFileSync } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APP_ID, APP_NAME, COMMAND } from "../src/name.ts";
@@ -63,9 +69,22 @@ function editPlist(file, change) {
   }
 }
 
-const missing = BUILT.filter((f) => !existsSync(join(root, "dist", f)));
+const testBuild = process.argv.includes("--test-build");
+let built = join(root, "dist");
+if (!testBuild) {
+  // Under the prefix ./check sweeps, in case this is killed before it removes it.
+  const folder = mkdtempSync(join(tmpdir(), "tasks-test-build-"));
+  process.on("exit", () => rmSync(folder, { recursive: true, force: true }));
+  built = join(folder, "dist");
+  try {
+    execFileSync(process.execPath, [join(root, "scripts", "build.mjs"), "--shipped", "--out", built], { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
+  } catch {
+    process.exit(1); // The build has said why.
+  }
+}
+const missing = BUILT.filter((f) => !existsSync(join(built, f)));
 if (missing.length > 0) {
-  console.error(`dist/ is missing ${missing.join(", ")}. Build first: node scripts/build.mjs (./check does).`);
+  console.error(`${testBuild ? "dist/" : "The build"} is missing ${missing.join(", ")}. Build first: node scripts/build.mjs (./check does).`);
   process.exit(1);
 }
 
@@ -89,6 +108,7 @@ editPlist(join(CONTENTS, "Info.plist"), (p) => {
     CFBundleShortVersionString: pkg.version,
     CFBundleVersion: pkg.version,
     BuildCommit: stamp,
+    ...(testBuild ? { TestBuild: true } : {}),
     LSApplicationCategoryType: "public.app-category.productivity",
     // The line macOS shows when Brega asks for access to Reminders (the helper below asks; it has the same line).
     NSRemindersFullAccessUsageDescription: USAGE_LINE,
@@ -139,7 +159,7 @@ cpSync(join(root, "LICENSE"), join(RESOURCES, "LICENSE.txt"));
 cpSync(join(root, "build", "LICENSES.frameworks.txt"), join(RESOURCES, "LICENSES.frameworks.txt"));
 
 mkdirSync(OWN);
-cpSync(join(root, "dist"), join(OWN, "dist"), { recursive: true, filter: (src) => !src.endsWith(".map") && src !== join(root, "dist", HELPER_BUILT) });
+cpSync(built, join(OWN, "dist"), { recursive: true, filter: (src) => !src.endsWith(".map") && src !== join(built, HELPER_BUILT) });
 
 // The Reminders helper (src/reminders/helper.swift), as a small app of its
 // own in Contents/Helpers: a background app with no Dock icon and no window,
@@ -147,7 +167,7 @@ cpSync(join(root, "dist"), join(OWN, "dist"), { recursive: true, filter: (src) =
 // asks for access and in System Settings. The bridge starts it through open.
 const helper = join(CONTENTS, "Helpers", HELPER_APP, "Contents");
 mkdirSync(join(helper, "MacOS"), { recursive: true });
-cpSync(join(root, "dist", HELPER_BUILT), join(helper, "MacOS", HELPER_PROGRAM));
+cpSync(join(built, HELPER_BUILT), join(helper, "MacOS", HELPER_PROGRAM));
 chmodSync(join(helper, "MacOS", HELPER_PROGRAM), 0o755);
 if (existsSync(ICON)) {
   mkdirSync(join(helper, "Resources"));
@@ -190,4 +210,4 @@ for (const [file, entry, what] of launchers) {
 run("codesign", ["--force", "--deep", "--sign", "-", APP]);
 run("codesign", ["--verify", "--deep", "--strict", APP]);
 console.log(`Made ${APP}: ${APP_NAME} ${pkg.version}, build ${stamp}.`);
-console.log(`Install it with: ${join(OWN, "bin", "setup")}`);
+console.log(testBuild ? "It is only for the tests: it takes their settings." : `Install it with: ${join(OWN, "bin", "setup")}`);

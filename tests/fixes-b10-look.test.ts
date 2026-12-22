@@ -15,7 +15,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import type { ElectronApplication, Page } from "playwright-core";
-import { GIVE_UP_ENV } from "../src/main/turn.ts";
+import { TEST_ONLY } from "../src/test-settings.ts";
 import { dayFromWords, dayLabel, readQuickAdd } from "../src/renderer/edit/days.ts";
 import { firstRunWords } from "../src/renderer/lists/words.ts";
 import { addDays, type Store } from "../src/store/index.ts";
@@ -101,7 +101,7 @@ test("R-9: no day box on a done task looks as if it can be typed in: none is dra
 });
 
 test("R-7: while a failure shows, the list's last row can be scrolled clear of it, and a later change that works clears it", async (t) => {
-  const { app, page, store } = await launchApp(t, { env: { [GIVE_UP_ENV]: "400" }, prepare: longToday });
+  const { app, page, store } = await launchApp(t, { env: { [TEST_ONLY.giveUpMs]: "400" }, prepare: longToday });
   await rowShown(page, 15);
   await size(app, page, 560, 400);
   await page.click(".group[data-group='today'] .group-more");

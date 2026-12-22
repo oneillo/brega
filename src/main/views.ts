@@ -132,7 +132,7 @@ function namedTask(store: Store, actor: Actor, search: string): Task | null {
  */
 export function buildView(store: Store, actor: Actor, request: ViewRequest, now: Date, lists: () => ChosenLists = () => NO_LISTS): Omit<View, "region"> {
   const view = viewOf(store, actor, request, now, lists);
-  // Which of the agents' tasks he has opened (Batch 29): the rest are New. Only read when there are some.
+  // Which of the agents' tasks you have opened (Batch 29): the rest are New. Only read when there are some.
   const rows = view.groups.flatMap((g) => g.rows).filter((row) => agentMade(row));
   const opened = openedAmong(store, [...new Set(rows.map((row) => row.id))]);
   for (const row of rows) row.opened = opened.has(row.id);

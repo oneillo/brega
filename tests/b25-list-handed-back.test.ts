@@ -1,9 +1,9 @@
 // Batch 25, F-1, a change to how the person works: a task an agent handed back is
 // never hidden behind "N more". It is drawn first in its group, so the one
-// task waiting on his answer is seen at once. An open group still shows
-// seven, and the later groups still start closed (spec, T13). Once he
-// changes the task, the mark goes and it is back in its place. The window
-// stays hidden on a throwaway data folder.
+// task waiting on the person's answer is seen at once. An open group still
+// shows seven, and the later groups still start closed (spec, T13). Once the
+// person changes the task, the mark goes and it is back in its place. The
+// window stays hidden on a throwaway data folder.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SHOWN_IN_GROUP } from "../src/renderer/lists/index.ts";
@@ -38,7 +38,7 @@ test("a task an agent handed back shows first in its group, never behind N more;
   await page.keyboard.press("ArrowDown");
   await eventually(() => page.evaluate((id) => (document.activeElement as HTMLElement | null)?.dataset.taskId === String(id), back), 5_000, "Down to it first");
 
-  // He answers in its notes: the mark goes, and it is back among the tasks due when it is.
+  // The person answers in its notes: the mark goes, and it is back among the tasks due when it is.
   store.updateTask(YOU, back, { notes: "Move new money only." });
   await eventually(async () => !(await pastDue()).rows.includes(back), 5_000, "back in its place, past the first seven");
 });

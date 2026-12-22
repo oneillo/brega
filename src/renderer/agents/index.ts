@@ -146,8 +146,8 @@ export const inFinishedReview = (shell: Shell, id: number): boolean => rowInRevi
 /**
  * The open task's Looks good and Reopen, in its row of actions in place of
  * Bring back, while it is in Review's "Finished by agents" (Batch 25, F-2):
- * the same words as its row's, doing exactly what they do, so he reads what
- * the agent did and clears it in one place. Null anywhere else (the Done
+ * the same words as its row's, doing exactly what they do, so you read what
+ * the agent did and clear it in one place. Null anywhere else (the Done
  * tab keeps Bring back). The row the list drew is what both act on.
  */
 export function reviewActions(shell: Shell, d: Detail): HTMLButtonElement[] | null {

@@ -1,7 +1,7 @@
-// His answer, recorded through a session he opened himself (Batch 37; spec,
-// "Decisions: the calls only he can make", the phone part; the plan's "On
-// your phone", line 10). He asks a session in Rex what waits, and answers in
-// its chat: the session records his choice and his words as he typed them.
+// The person's answer, recorded through a session they opened themselves (Batch
+// 37; spec, "Decisions", the phone part; the plan's "On your phone", line 10).
+// The person asks a session in Rex what waits, and answers in its chat: the
+// session records their choice and their words as they typed them.
 //
 // The window's door (decide.ts) stays the window's: nothing here reaches it,
 // and nothing the window or the command line loads reaches this file
@@ -9,22 +9,22 @@
 //
 // The rules, kept here whoever calls, and the file keeps the same ones
 // (db.ts, step 12):
-// - Only a session he opened himself, through the connector, with no mark.
-//   Never a session Brega started (Start or a hand-off), never one with the
-//   mark (TASKS_NOBODY_WATCHING, any value), never the command line.
+// - Only a session the person opened themselves, through the connector, with no
+//   mark. Never a session Brega started (Start or a hand-off), never one with
+//   the mark (TASKS_NOBODY_WATCHING, any value), never the command line.
 // - Never the connector process that asked, replaced or confirmed it.
 // - Never for "Deletes your data", "Loosens a guard" or "New access to your
 //   accounts": those are answered in the window only.
-// - What he answers is what the session showed: `seenWordsAt` is the
+// - What the person answers is what the session showed: `seenWordsAt` is the
 //   decision's words' moment when this process last listed or read it. If
 //   the words were replaced since, nothing is answered, once (the connector
 //   then shows the new words).
 // - Only an open decision. "Change my answer" stays the window's, and works
 //   on this answer as on one given there. Undo is only on the notice after
-//   his own click, so an answer recorded here has none (B37-S3).
+//   the person's own click, so an answer recorded here has none (B37-S3).
 // - Who answered, the row, the trail and what agents read say "through a
 //   session". If it names a task, that task's trail gets one line: the
-//   decision's ID and his words, never the agent's.
+//   decision's ID and the person's words, never the agent's.
 // - An answer starts nothing, approves nothing and changes no guard.
 
 import { APP_NAME } from "../name.ts";
@@ -36,7 +36,7 @@ import { decisionWords } from "./inputs.ts";
 import { sessionKeyOf, withFile } from "./reminders.ts";
 import { decisionRef, StoreError, type Actor, type By, type Decision, type DecisionId, type DecisionReason, type Moment } from "./types.ts";
 
-/** The reasons he answers only in the window. */
+/** The reasons the person answers only in the window. */
 export const WINDOW_ONLY_REASONS: readonly DecisionReason[] = ["deletes_data", "loosens_guard", "account_access"];
 
 const refused = (message: string) => new StoreError("not_allowed", message);
@@ -44,14 +44,14 @@ const refused = (message: string) => new StoreError("not_allowed", message);
 /** The refusal when the words were replaced since this session last listed or read the decision. Starts so the connector knows it. */
 export const SESSION_WORDS_CHANGED = "The session that asked replaced this decision's words since you last showed it, so nothing was recorded.";
 
-/** Who recorded it, as the trails keep it: him, through a session (the connector). */
+/** Who recorded it, as the trails keep it: the person, through a session (the connector). */
 const THROUGH_A_SESSION: By = { kind: "you", via: "connector", sessionId: null, agent: null, attended: null };
 
 /**
- * Record his answer to an open decision, through a session he opened: an
- * option by its place (0, 1 or 2) or none, and his words as he typed them.
- * `seenWordsAt` is the decision's wordsAt when this connector process last
- * listed or read it, or null if it never did.
+ * Record the person's answer to an open decision, through a session they
+ * opened: an option by its place (0, 1 or 2) or none, and their words as they
+ * typed them. `seenWordsAt` is the decision's wordsAt when this connector
+ * process last listed or read it, or null if it never did.
  */
 export function answerThroughSession(
   store: Store,
@@ -104,7 +104,7 @@ export function answerThroughSession(
         `UPDATE decisions SET state = 'answered', answer_option = ?, answer_words = ?, answer_at = ?, answer_by_kind = 'you', answer_by_via = NULL,
            answer_through = 'session', answer_key = ? WHERE id = ? AND state = 'open'`,
       ).run(option, words, at, own, id);
-      // His words on a line of their own, after a label no agent's words come before.
+      // The person's words on a line of their own, after a label no agent's words come before.
       const choice = option === null ? "Sent thoughts only, through a session." : `Chose ${option + 1}, through a session.`;
       addDecisionTrail(db, id, at, THROUGH_A_SESSION, "answered", `${choice}${words === "" ? "" : `\nYour words: ${words}`}`, own);
       if (d.taskId !== null) {

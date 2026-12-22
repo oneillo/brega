@@ -4,12 +4,12 @@
 // real ~/Library/LaunchAgents or runs the real launchctl, and nothing takes
 // the Mac's focus.
 // - With nothing starting hand-offs, the row says so and the switch is off;
-//   his click turns it on (the launch agent written and loaded), and off
-//   again (unloaded, the file gone).
+//   the person's click turns it on (the launch agent written and loaded), and
+//   off again (unloaded, the file gone).
 // - The heartbeat's job: off and greyed, saying the heartbeat already does it.
 // - Something else ran it lately; Brega's own with the heartbeat's job on
 //   after it (it steps aside, and can be turned off); no app to run.
-// - The page's script alone can't switch it: only his click.
+// - The page's script alone can't switch it: only the person's click.
 // - A load that fails says why, and the switch stays off.
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
@@ -62,7 +62,7 @@ const row = (page: Page) =>
     };
   });
 
-/** His click on the switch, and the answer drawn. */
+/** The person's click on the switch, and the answer drawn. */
 async function click(page: Page, then: string): Promise<void> {
   await page.click("#scheduler-switch");
   await page.waitForFunction((on) => document.getElementById("scheduler-switch")!.getAttribute("aria-checked") === on || !(document.getElementById("scheduler-said") as HTMLElement).hidden, then);
@@ -95,7 +95,8 @@ test("nothing starts them: the row says so, off; his click turns Brega's own on,
   await fits(app, page);
 
   await click(page, "true");
-  assert.deepEqual(await row(page), { heading: "Hand-offs", label: SCHEDULER_WORDS.label, on: "true", disabled: false, note: SCHEDULER_WORDS.notes.own, said: null });
+  // No folder is chosen on this made-up Mac, so hand-offs wait for one (B40-5).
+  assert.deepEqual(await row(page), { heading: "Hand-offs", label: SCHEDULER_WORDS.label, on: "true", disabled: false, note: SCHEDULER_WORDS.ownNoFolder, said: null });
   assert.ok(existsSync(file), "the launch agent is written");
   assert.deepEqual(standIn.calls().at(-1), ["launchctl", "bootstrap", `gui/${UID}`, file]);
   assert.deepEqual(standIn.loaded(), [OWN_LABEL]);

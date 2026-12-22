@@ -17,24 +17,19 @@
 import { accessSync, closeSync, constants, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, normalize } from "node:path";
+import { APP_NAME } from "../name.ts";
 import { dataFolder } from "../store/index.ts";
+import { mustSet, testSetting, type TestSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 import { agentsFolder } from "./agents.ts";
 import { formerFolders, heldIn, IN_HOME, INSIDE, NO_WORK_IN, SECRETS } from "./guard.ts";
 import { heartbeatHomes } from "./scheduler.ts";
 import type { LaunchSetup } from "./index.ts";
 
-/** The rex command. Default: Rex's own, then Homebrew's, then /usr/local/bin. */
-export const REX_ENV = "TASKS_REX";
-/** The claude command. Default: its installer's place (~/.local/bin), then Homebrew's, then /usr/local/bin, then its older installer's (~/.claude/local). */
-export const CLAUDE_ENV = "TASKS_CLAUDE";
-
 /** Where to get Rex, which runs each agent's session. */
 export const REX_URL = "https://www.superlogical.com/rex";
 /** Where to get Claude Code. */
 export const CLAUDE_URL = "https://code.claude.com/docs";
-/** The program Show in Rex runs to bring Rex forward. Default /usr/bin/open. */
-export const OPEN_ENV = "TASKS_OPEN";
 
 /** Rex's app, which "Show in Rex" brings forward. */
 export const REX_APP_ID = "com.superlogical.rex";
@@ -52,15 +47,15 @@ export const runnable = (file: string) => {
 };
 
 /**
- * A command: the test's stand-in if the variable is set, else the first of
+ * A command: the test's stand-in if its setting is set, else the first of
  * `places` that can be run. Full paths, since the heartbeat runs the hand-offs
  * with only /usr/bin:/bin on the PATH, and an app opened from the Finder has
  * little more.
  */
-function find(env: NodeJS.ProcessEnv, variable: string, what: string, places: string[], url: string): string {
-  const set = env[variable];
+function find(env: NodeJS.ProcessEnv, stand: TestSetting, what: string, places: string[], url: string): string {
+  const set = testSetting(env, stand);
   if (set) return set;
-  if (underTest(env)) throw new SetupMissing(`A test must set ${variable} to a stand-in for ${what}.`);
+  if (underTest(env)) throw new SetupMissing(mustSet(stand, `a stand-in for ${what}`));
   const found = places.find(runnable);
   if (found) return found;
   const home = env.HOME || homedir();
@@ -89,24 +84,24 @@ export function claudePlaces(home: string): string[] {
 
 /** The rex command. Throws SetupMissing when Rex isn't installed. */
 export function rexCommand(env: NodeJS.ProcessEnv = process.env): string {
-  return find(env, REX_ENV, "Rex", rexPlaces(env.HOME || homedir()), REX_URL);
+  return find(env, "rex", "Rex", rexPlaces(env.HOME || homedir()), REX_URL);
 }
 
 /** The claude command. Throws SetupMissing when Claude Code isn't installed. */
 export function claudeCommand(env: NodeJS.ProcessEnv = process.env): string {
-  return find(env, CLAUDE_ENV, "Claude Code", claudePlaces(env.HOME || homedir()), CLAUDE_URL);
+  return find(env, "claude", "Claude Code", claudePlaces(env.HOME || homedir()), CLAUDE_URL);
 }
 
 /** Whether a command is on this Mac: its stand-in, or one of its places. Null under the test runner with no stand-in set: it can't be told. */
-function onThisMac(env: NodeJS.ProcessEnv, variable: string, places: string[]): boolean | null {
-  const set = env[variable];
+function onThisMac(env: NodeJS.ProcessEnv, stand: TestSetting, places: string[]): boolean | null {
+  const set = testSetting(env, stand);
   if (set) return runnable(set);
   if (underTest(env)) return null;
   return places.some(runnable);
 }
 
 /** Whether Rex is on this Mac: false when it isn't, null under the test runner with no stand-in set. */
-export const rexHere = (env: NodeJS.ProcessEnv = process.env) => onThisMac(env, REX_ENV, rexPlaces(env.HOME || homedir()));
+export const rexHere = (env: NodeJS.ProcessEnv = process.env) => onThisMac(env, "rex", rexPlaces(env.HOME || homedir()));
 
 /**
  * Which tools Start needs that this Mac lacks: true for each one missing.
@@ -115,14 +110,14 @@ export const rexHere = (env: NodeJS.ProcessEnv = process.env) => onThisMac(env, 
  */
 export function startNeeds(env: NodeJS.ProcessEnv = process.env): { claude: boolean; rex: boolean } {
   const home = env.HOME || homedir();
-  return { claude: onThisMac(env, CLAUDE_ENV, claudePlaces(home)) === false, rex: rexHere(env) === false };
+  return { claude: onThisMac(env, "claude", claudePlaces(home)) === false, rex: rexHere(env) === false };
 }
 
 /** The program that brings Rex forward. Under the test runner, only a stand-in. */
 export function openCommand(env: NodeJS.ProcessEnv = process.env): string {
-  const set = env[OPEN_ENV];
+  const set = testSetting(env, "open");
   if (set) return set;
-  if (underTest(env)) throw new SetupMissing(`A test must set ${OPEN_ENV} to a stand-in for open.`);
+  if (underTest(env)) throw new SetupMissing(mustSet("open", "a stand-in for open"));
   return "/usr/bin/open";
 }
 
@@ -146,8 +141,13 @@ const inside = (path: string, folder: string) => path.startsWith(folder === "/" 
 /** Whether any of a path's names is one of a folder's names, or inside it. */
 const within = (path: string[], folder: string[]) => path.some((p) => folder.some((f) => p === f || inside(p, f)));
 
-/** Why a hand-off doesn't start when no work-folder file names a folder it may use: a session nobody watches never works in the home folder. */
-export const NEEDS_WORK_FOLDER = "hand-offs need a work-folder file naming a folder inside your home folder";
+/**
+ * Why a hand-off doesn't start when no work-folder file names a folder it may
+ * use: a session nobody watches never works in the home folder. In what the
+ * person can do, as Settings names it ("Sessions work in"), not the file
+ * (B40-5).
+ */
+export const NEEDS_WORK_FOLDER = `choose where sessions work first, in ${APP_NAME}'s Settings`;
 
 /**
  * The places a work folder may not be, in the home folder: those the guard
@@ -357,7 +357,7 @@ export function launchSetup(env: NodeJS.ProcessEnv = process.env): LaunchSetup {
     rex: rexCommand(env),
     claude: claudeCommand(env),
     dataFolder: data,
-    open: env[OPEN_ENV] || undefined,
+    open: testSetting(env, "open") || undefined,
     agentsFolder: agentsFolder(env),
     workFolder: workFolder(data, env.HOME || homedir()),
     home: env.HOME || homedir(),

@@ -248,7 +248,8 @@ test("the page has nothing of Node or Electron but the bridge's fifteen calls, a
     };
   });
   // menuState (Batch 11, G-10) only greys the Task menu's items: three yes-or-no answers, checked in the main process.
-  // opened (Batch 29) only writes down that he opened a task an agent made: a task's number, checked in the main process.
+  // opened (Batch 29) only writes down that you opened a task an agent made: a task's number, checked in the
+  // main process.
   assert.deepEqual(has, { node: [], bridge: ["agents", "change", "decide", "decision", "detail", "menuState", "onChanged", "onCommand", "openDecisionFile", "openLink", "opened", "review", "showInRex", "start", "view"] });
   const settings = await app.evaluate(({ BrowserWindow }) => {
     // The settings the window is running with, as Electron itself holds them (a call its types leave out).

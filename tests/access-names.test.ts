@@ -11,7 +11,7 @@
 // rows: each named by its task, the open one marked, each row control naming
 // its task, the dropped mark a button, and counts read with a word. Batch 36
 // adds the Decisions tab: its rows, and a decision opened with its answer
-// buttons, a file's button and the box for his words.
+// buttons, a file's button and the box for the person's words.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
@@ -38,7 +38,7 @@ interface Ids {
   late: number;
   /** The run nobody watched that made the waiting task: it asks for a reminder too (Batch 34). */
   run: Parameters<Store["addTask"]>[0];
-  /** A decision waiting for his answer, with a page (Batch 36). */
+  /** A decision waiting for the person's answer, with a page (Batch 36). */
   decision: number;
 }
 
@@ -256,7 +256,7 @@ test("a row is named by its task, the open one is marked, and each control on a 
   assert.deepEqual(
     // The tree's own order isn't the screen's, so by name.
     nodes.filter((n) => n.role === "button" && /^(OK, go with this|Choose this|Send thoughts only)/.test(n.name)).map((n) => n.name).sort(),
-    ["Choose this, B. Wait for January", "OK, go with this, A. Buy it now", "Send thoughts only"],
+    ["Choose this, 2. Wait for January", "OK, go with this, 1. Buy it now", "Send thoughts only"],
   );
   assert.equal((await nodeFor(page, nodes, "#detail-decision .decision-words"))?.name, "Your words");
   assert.equal((await nodeFor(page, nodes, "#detail-decision .open-button"))?.name, "Open example.com");

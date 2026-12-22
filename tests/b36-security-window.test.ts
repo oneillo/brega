@@ -1,7 +1,7 @@
 // Security review of Batch 36 (security/decisions.md): can the Decisions tab
-// send an answer, or words with one, that he didn't give for that decision?
-// The real window, hidden, on a throwaway data folder; it never takes the
-// Mac's focus. Decisions are put in as an agent session puts them
+// send an answer, or words with one, that the person didn't give for that
+// decision? The real window, hidden, on a throwaway data folder; it never takes
+// the Mac's focus. Decisions are put in as an agent session puts them
 // (askDecision). Each test fails while its finding stands.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -40,7 +40,7 @@ test("B36-S1: words typed in one decision's box don't go with the next one he op
   await firstDrawn(page);
   await openDecisions(page);
   await openOne(page, ids.desk);
-  // He starts a note on the desk, then opens the scanner straight from its row, without closing the desk.
+  // The person starts a note on the desk, then opens the scanner straight from its row, without closing the desk.
   await pane(page).locator(".decision-words").fill("Only if the old one sells first.");
   await openOne(page, ids.scanner);
   await page.waitForTimeout(600);
@@ -61,10 +61,10 @@ test("B36-S2: after Change my answer, a second Return doesn't change his answer 
   await openDecisions(page);
   await openOne(page, id);
   await page.waitForTimeout(600);
-  // He chooses the second option.
+  // The person chooses the second option.
   await pane(page).locator(".decision-answer:not(.primary)").click();
   await eventually(() => decisionWithTrail(store, YOU, id)!.decision.answer?.option === 1, 5_000, "the second option chosen");
-  // With the keys, he presses Change my answer: Return, and a second Return, as a double press.
+  // With the keys, the person presses Change my answer: Return, and a second Return, as a double press.
   await pane(page).locator(".decision-change").focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");

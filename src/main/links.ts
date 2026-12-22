@@ -36,19 +36,13 @@ import { openCommand, SetupMissing } from "../launch/setup.ts";
 import { APP_NAME } from "../name.ts";
 import { decisionWithTrail } from "../store/decide.ts";
 import { StoreError, type Decision, type Store, type TrailEntry } from "../store/index.ts";
+import { testSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 import type { ActionResult, Link } from "../window/contract.ts";
 import { isId, YOU } from "./you.ts";
 
 /** Where Corillo is installed, when it is. */
 export const CORILLO_APP = "/Applications/Corillo.app";
-/** Under the test runner only: where the test's Corillo is (a folder that is there, or not). */
-export const CORILLO_ENV = "TASKS_CORILLO";
-/**
- * Under the test runner only: the folder "~/" names. Without it, "~/" names
- * nothing in a test, so no test depends on, or looks at, the person's own files.
- */
-export const LINKS_HOME_ENV = "TASKS_LINKS_HOME";
 
 /** How long `open` may take before the click is given up on. */
 const OPEN_WAIT_MS = 10_000;
@@ -73,14 +67,14 @@ export interface LinkPlaces {
  */
 export function linkPlaces(env: NodeJS.ProcessEnv = process.env): LinkPlaces {
   const test = underTest(env);
-  const place = test ? env[CORILLO_ENV] : CORILLO_APP;
+  const place = test ? testSetting(env, "corillo") : CORILLO_APP;
   let corillo: string | null = null;
   try {
     if (place && statSync(place).isDirectory()) corillo = place;
   } catch {
     // Not installed.
   }
-  const home = test ? (env[LINKS_HOME_ENV] ?? null) : env.HOME || homedir();
+  const home = test ? (testSetting(env, "linksHome") ?? null) : env.HOME || homedir();
   return { home, corillo, open: () => openCommand(env) };
 }
 

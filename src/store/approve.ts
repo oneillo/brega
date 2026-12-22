@@ -150,6 +150,9 @@ function sendFailureWords(e: RemindersError, role: ListRole): string {
   }
 }
 
+/** A moment as the store writes them: an ISO time in UTC. */
+const isMoment = (text: string) => !Number.isNaN(Date.parse(text)) && new Date(Date.parse(text)).toISOString() === text;
+
 /** At most one line of 300 characters. */
 const oneLine = (text: string) => {
   const line = text.replace(/\s+/g, " ").trim();
@@ -157,11 +160,18 @@ const oneLine = (text: string) => {
 };
 
 /**
+ * What Dismiss hands back for Undo: the reminder, and when a send began that
+ * never came back (null if none), so Undo keeps its "Check Reminders" warning
+ * (Batch 40, B40-3). Only the window holds it; agents never see sendingAt.
+ */
+export type DismissedReminder = WaitingReminder & { sendingAt: Moment | null };
+
+/**
  * Dismiss one: it never goes, and its words leave the file. Returns it as it
  * was, for the notice's Undo (undoDismissReminder). One being sent can't be
  * dismissed; one whose send never came back can (sendUnderWay).
  */
-export function dismissReminder(store: Store, actor: Actor, id: number): WaitingReminder {
+export function dismissReminder(store: Store, actor: Actor, id: number): DismissedReminder {
   windowOnly(actor, "dismiss");
   return withFile(store, (db) =>
     immediate(db, () => {
@@ -169,7 +179,7 @@ export function dismissReminder(store: Store, actor: Actor, id: number): Waiting
       if (!found) throw notWaiting();
       if (sendUnderWay(found.sending_at, store.now())) throw new StoreError("invalid", `${waitingRef(id)} is being sent to Reminders, so it can't be dismissed.`);
       db.prepare("DELETE FROM waiting_reminders WHERE id = ?").run(id);
-      return waitingFromRow(found);
+      return { ...waitingFromRow(found), sendingAt: found.sending_at };
     }),
     true,
   );
@@ -180,7 +190,7 @@ export function dismissReminder(store: Store, actor: Actor, id: number): Waiting
  * again. Only one this file gave out and that isn't there now, and its words
  * are checked again as an agent's are.
  */
-export function undoDismissReminder(store: Store, actor: Actor, dismissed: WaitingReminder): WaitingReminder {
+export function undoDismissReminder(store: Store, actor: Actor, dismissed: WaitingReminder & { sendingAt?: Moment | null }): DismissedReminder {
   windowOnly(actor, "bring back");
   const notDismissed = () => new StoreError("invalid", "That isn't a reminder that was dismissed.");
   if (!dismissed || typeof dismissed !== "object") throw notDismissed();
@@ -191,6 +201,12 @@ export function undoDismissReminder(store: Store, actor: Actor, dismissed: Waiti
   const day = reminderDay(dismissed.day);
   const time = reminderTime(dismissed.time);
   timeNeedsDay(day, time);
+  // A send that never came back stays on it, as it was: any well-formed moment.
+  // One later than now (the clock moved back) still counts as never come back
+  // (sendUnderWay), as it did before Dismiss; set to now, it would read as a
+  // send under way for two minutes, its warning gone (Batch 40 review, B40R-2).
+  const sendingAt = dismissed.sendingAt ?? null;
+  if (sendingAt !== null && !(typeof sendingAt === "string" && isMoment(sendingAt))) throw notDismissed();
   return withFile(store, (db) =>
     immediate(db, () => {
       if (readWaitingRow(db, id)) throw new StoreError("invalid", `${waitingRef(id)} is waiting already.`);
@@ -198,8 +214,8 @@ export function undoDismissReminder(store: Store, actor: Actor, dismissed: Waiti
       if (given === undefined || id > given.seq) throw notDismissed();
       const by = dismissed.by;
       db.prepare(
-        `INSERT INTO waiting_reminders (id, role, list_id, title, note, day, time, session_id, task_id, created_at, updated_at, send_failure)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO waiting_reminders (id, role, list_id, title, note, day, time, session_id, task_id, created_at, updated_at, send_failure, sending_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         id,
         dismissed.role,
@@ -213,8 +229,10 @@ export function undoDismissReminder(store: Store, actor: Actor, dismissed: Waiti
         dismissed.createdAt,
         dismissed.updatedAt,
         dismissed.sendFailure ?? null,
+        sendingAt,
       );
-      return waitingFromRow(readWaitingRow(db, id));
+      const back = readWaitingRow(db, id)!;
+      return { ...waitingFromRow(back), sendingAt: back.sending_at };
     }),
   );
 }

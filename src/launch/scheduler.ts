@@ -33,6 +33,7 @@ import { homedir, userInfo } from "node:os";
 import { isAbsolute, join, normalize } from "node:path";
 import { APP_ID, COMMAND } from "../name.ts";
 import { dataFolder } from "../store/index.ts";
+import { SHIPPED } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 
 /** The heartbeat's program, from its home, as its timer runs it. */
@@ -280,10 +281,11 @@ export const OWN_RUN_ENV = "TASKS_OWN_SCHEDULER";
 /**
  * The home folder its file lives under. In the installed app (`testing`
  * false) the person's own, as the Mac records it, never HOME; under the test
- * runner, the HOME a test sets (Batch 38 review, B38-S4).
+ * runner, the HOME a test sets (Batch 38 review, B38-S4), but not in the app
+ * people install, where the test runner's mark steers nothing.
  */
 export function ownSchedulerHome(env: NodeJS.ProcessEnv, testing: boolean = underTest(env)): string {
-  if (!testing) return ownHome() ?? homedir();
+  if (!testing || SHIPPED) return ownHome() ?? homedir();
   return env.HOME || homedir();
 }
 

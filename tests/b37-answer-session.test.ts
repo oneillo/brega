@@ -1,8 +1,8 @@
-// Batch 37: his answer recorded through a session he opened (spec,
-// "Decisions: the calls only he can make", the phone part), and B36-S6 (a
-// marked session's decision or change fences Start). The store's doors as the
-// connector calls them, then a real connector program. A throwaway data
-// folder and the store's own clock only; no real agent.
+// Batch 37: the person's answer recorded through a session they opened (spec,
+// "Decisions", the phone part), and B36-S6 (a marked session's decision or
+// change fences Start). The store's doors as the connector calls them, then a
+// real connector program. A throwaway data folder and the store's own clock
+// only; no real agent.
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
@@ -51,7 +51,7 @@ function setup(t: TestContext) {
   const s = scratchStore(t);
   const asker = newOwnSessionKey();
   const ask = (over: Record<string, unknown> = {}, key = asker, marked = false) => askDecision(s.store, ownSession, key, marked, words(over)).decision;
-  /** His phone session: its own connector key, never the asker's. */
+  /** The person's phone session: its own connector key, never the asker's. */
   const phone = newOwnSessionKey();
   const answer = (d: Decision, option: number | null, typed: unknown, key = phone, actor: Actor = ownSession, marked = false, seen: string | null = d.wordsAt) =>
     answerThroughSession(s.store, actor, key, marked, d.id, { option, words: typed }, seen);

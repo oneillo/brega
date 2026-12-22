@@ -652,11 +652,16 @@ class SqliteStore implements Store {
       this.#mustBeOpen(task, "handing it off");
       const clock = this.#clock();
       const when = start ?? clock;
-      // Only you handing it off starts its tries again: yourself, or an agent
-      // in a session you started (which counts as yours). A session the app started
-      // handing it back and off again can't, so two failed tries always bring it
-      // back to you.
-      const tries = actor.kind === "you" || actor.kind === "own session" ? ", handoff_tries = 0" : "";
+      // Every hand-off the store accepts starts its tries again, so the hand-off
+      // its trail line promises can start (Batch 40, B40-2). A run Brega
+      // started that nobody watched is refused any hand-off before this
+      // (access.ts, rule 4). A session the person opened themselves gets here
+      // even when whatever started it marked it as one nobody watches
+      // (NOBODY_WATCHING_ENV: the connector keeps that mark on the record
+      // only), so such a session restarts the count too, as it did before
+      // Batch 40. The day's cap on hand-off starts holds whatever the count.
+      // The app's own handing off again never resets it.
+      const tries = actor.kind === "app" ? "" : ", handoff_tries = 0";
       this.#db
         .prepare(`UPDATE tasks SET who = ?, handoff_at = ?, status = 'open'${tries}, updated_at = ? WHERE id = ?`)
         .run(name, when.toISOString(), now, task.id);
@@ -670,7 +675,7 @@ class SqliteStore implements Store {
     const why = input.line(reason, "The reason");
     return this.#change(actor, "hand_back", id, (task, at) => {
       this.#mustBeOpen(task, "handing it back");
-      // Its tries are kept: see handOff.
+      // Its tries are kept until the next hand-off: see handOff.
       this.#db
         .prepare("UPDATE tasks SET who = NULL, handoff_at = NULL, status = 'open', updated_at = ? WHERE id = ?")
         .run(at, task.id);

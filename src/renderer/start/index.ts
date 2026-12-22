@@ -54,6 +54,7 @@ import { keysNowhere, landOn, lastInput } from "../keys/land.ts";
 import { agentColour, agentName } from "../lists/words.ts";
 import type { Shell } from "../shell/shell.ts";
 import { splitLine } from "../trail/words.ts";
+import { SETTLE_MS } from "../waiting/index.ts";
 import { agentHere, failedStartWords, startable, startOffWords, stateOf, stateWords, type State } from "./state.ts";
 
 /** Drop's tooltip: there is no delete, and nothing dropped is lost (Batch 9, item 6). */
@@ -252,7 +253,7 @@ export const ASKED_UNWATCHED = "A run nobody watched asked a decision about this
  * never blocks Start.
  */
 function unwatchedWords(d: Detail): string | null {
-  // A session he started with the mark counts too: its change is kept as one nobody watched (B36-S6, B37-S6).
+  // A session the person started with the mark counts too: its change is kept as one nobody watched (B36-S6, B37-S6).
   const theirs = d.trail.filter((line) => (line.by.kind === "started session" || line.by.kind === "own session") && line.by.attended === false);
   if (theirs.some((line) => line.kind === "changed")) return CHANGED_UNWATCHED;
   if (d.askedByRun === true) return ASKED_UNWATCHED;
@@ -499,9 +500,10 @@ export function renderStart(shell: Shell): void {
     const start = had === "show" && same === null ? box.querySelector<HTMLButtonElement>(".start-button:not(:disabled)") : null;
     // Looks good or Reopen gone once pressed (the task left Review): the keys go
     // to the first control now in the row, not the row around it (reviewer, R-9).
+    // They settle there: a quick second Return or Space acts on nothing (B40-1).
     const next = (had === "looks-good" || had === "reopen") && same === null ? firstAction(shell) : null;
     if (start !== null) landOn(start);
-    else if (next !== null) landOn(next);
+    else if (next !== null) landOn(next, { settle: SETTLE_MS });
     else (same && !same.disabled ? same : box.querySelector<HTMLElement>(".task-actions"))?.focus({ preventScroll: true });
   }
   showWhenThere(shell);

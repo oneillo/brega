@@ -126,7 +126,9 @@ test("opened, top to bottom; OK answers it with Undo on the notice; Change my an
   const parts = await pane(page).evaluate((root) => [...root.querySelectorAll<HTMLElement>(".decision-open > *")].map((el) => el.classList[el.classList.length - 1]));
   assert.deepEqual(parts.slice(0, 2), ["decision-state", "decision-head"]);
   const headings = await pane(page).locator(".decision-heading").allTextContents();
-  assert.deepEqual(headings, ["Why it's your call", "What waits", "Recommended: A", "The options", "Your words", "Trail"]);
+  assert.deepEqual(headings, ["Why it's your call", "What waits", "Recommended: option 1", "The options", "Your words", "Trail"]);
+  // Numbered 1, 2, 3, as the trail ("Chose 1.") and agents name them (B40-7).
+  assert.deepEqual((await pane(page).locator(".decision-option-name").allTextContents()).map((name) => name.slice(0, 3)), ["1. ", "2. "]);
   assert.deepEqual(await pane(page).locator(".decision-answer").allTextContents(), ["OK, go with this", "Choose this"]);
   assert.deepEqual(await pane(page).locator(".decision-thoughts").allTextContents(), ["Send thoughts only"]);
 
@@ -140,10 +142,10 @@ test("opened, top to bottom; OK answers it with Undo on the notice; Change my an
   await page.waitForSelector(`#view section.group[data-group="decided"] .row[data-decision-id="${ids.desk}"][aria-selected="true"]`);
   assert.equal(await page.locator("#tabs [data-tab='decisions'] .tab-count").textContent(), "3");
   assert.match((await row(page, ids.desk).locator(".row-decision-line").textContent()) ?? "", /^You said OK: Buy it now · not read yet$/);
-  assert.equal(await pane(page).locator(".decision-answer-chosen").textContent(), "OK: A. Buy it now");
+  assert.equal(await pane(page).locator(".decision-answer-chosen").textContent(), "OK: 1. Buy it now");
   assert.equal(await pane(page).locator(".decision-change").count(), 1, "Change my answer");
 
-  // Undo: it waits for him again.
+  // Undo: it waits for the person again.
   await page.locator("#notice .notice-undo").click();
   await eventually(() => decisionWithTrail(store, YOU, ids.desk)!.decision.state === "open", 5_000, "Undo");
   await page.waitForSelector(`#view section.group:not([data-group="decided"]) .row[data-decision-id="${ids.desk}"]`);
@@ -162,7 +164,7 @@ test("opened, top to bottom; OK answers it with Undo on the notice; Change my an
   await eventually(() => decisionWithTrail(store, YOU, ids.desk)!.decision.answer?.option === null, 5_000, "changed to thoughts only");
   assert.equal(decisionWithTrail(store, YOU, ids.desk)!.decision.answer?.words, "Not yet; ask me in January.");
 
-  // Keep my answer: what he typed while changing it is let go, and the answer stands.
+  // Keep my answer: what the person typed while changing it is let go, and the answer stands.
   await pane(page).locator(".decision-change").click();
   await pane(page).locator(".decision-words").fill("On second thought, buy it.");
   await pane(page).locator(".decision-keep").click();

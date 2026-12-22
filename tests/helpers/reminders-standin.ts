@@ -26,7 +26,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestContext } from "node:test";
 import type { Access, HelperRequest, Reminder, ReminderList } from "../../src/reminders/types.ts";
-import { REMINDER_LISTS_FILE, REMINDERS_HELPER_ENV } from "../../src/reminders/types.ts";
+import { REMINDER_LISTS_FILE } from "../../src/reminders/types.ts";
+import { TEST_ONLY } from "../../src/test-settings.ts";
 import { removeQuietly, SCRATCH_PREFIX } from "./scratch.ts";
 
 const NODE = process.execPath;
@@ -55,11 +56,11 @@ export interface RemindersStandIn {
   state(): StandInState;
   /** Set access now, and what the prompt would answer. */
   setAccess(access: Access, askAnswer?: Access): void;
-  /** A list he made in Reminders. */
+  /** A list the person made in Reminders. */
   addList(name: string): ReminderList;
-  /** He renamed a list in Reminders. */
+  /** The person renamed a list in Reminders. */
   renameList(id: string, name: string): void;
-  /** He deleted a list in Reminders. */
+  /** The person deleted a list in Reminders. */
   deleteList(id: string): void;
   /** A reminder the person, someone they share the list with, or anyone else wrote in Reminders. */
   addReminder(listId: string, reminder: Omit<Reminder, "id">, completed?: boolean): Reminder;
@@ -196,7 +197,7 @@ export function remindersStandIn(t: TestContext, start: { access?: Access; askAn
   return {
     folder,
     program,
-    env: { [REMINDERS_HELPER_ENV]: program },
+    env: { [TEST_ONLY.remindersHelper]: program },
     calls: () =>
       existsSync(at("calls.jsonl"))
         ? readFileSync(at("calls.jsonl"), "utf8")

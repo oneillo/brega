@@ -6,11 +6,11 @@
 // This is the only way Brega's own scheduler is turned on. The connector,
 // the command line and the sessions Brega starts have none: it is a program
 // that runs as the person every 30 minutes, so, like the guard's fence
-// round ~/Library/LaunchAgents, only his click in this window writes it. The
-// page's bridge sends the switch only while his click or key press is in
-// effect (src/preload/settings.ts); here only on or off is read from it, and
-// the app's path and every place come from the main process, never from
-// the environment in the installed app (own-scheduler.ts, ownPlaces).
+// round ~/Library/LaunchAgents, only the person's click in this window writes
+// it. The page's bridge sends the switch only while the person's click or key
+// press is in effect (src/preload/settings.ts); here only on or off is read
+// from it, and the app's path and every place come from the main process, never
+// from the environment in the installed app (own-scheduler.ts, ownPlaces).
 import { OwnSchedulerError, ownAppCommand, ownOn, schedulerState, turnOff, turnOn } from "../launch/own-scheduler.ts";
 import { handoffsHeld } from "../launch/scheduler.ts";
 import { schedulerRefused, type SchedulerShown } from "../window/settings.ts";

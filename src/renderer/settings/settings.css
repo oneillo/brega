@@ -26,7 +26,7 @@ body.settings-window { display: block; height: auto; }
 /* The Reminders part (Batch 33): its name, then a row for each list, its
    name beside a menu, then the line about sharing. A menu and the new
    list's name box take the same place and height, so the window keeps its
-   size while he types a name. Fields as the open task's (edit.css). */
+   size while you type a name. Fields as the open task's (edit.css). */
 .settings-part {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

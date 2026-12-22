@@ -10,15 +10,13 @@ import { join } from "node:path";
 import type { Task } from "../store/index.ts";
 import { agent as agentsName, agentLabel } from "../store/inputs.ts";
 import { StoreError } from "../store/types.ts";
+import { testSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 
 export { agentLabel };
 
 /** Plain Claude: no agent file, the name `who` holds for it. */
 export const PLAIN_CLAUDE = "claude";
-
-/** Points the list at another folder of agent files (tests, trial runs). */
-export const AGENTS_DIR_ENV = "TASKS_AGENTS_DIR";
 
 /** One agent Start can start. */
 export interface AgentChoice {
@@ -38,14 +36,14 @@ const MOST_FILES = 100;
 const READ_BYTES = 64 * 1024;
 
 /**
- * The folder of agent files: AGENTS_DIR_ENV if set, else ~/.claude/agents.
+ * The folder of agent files: a test's own if set, else ~/.claude/agents.
  * Set but empty, null: no agent files, plain Claude only (a launcher that
  * has none says so to its sessions' connectors this way). Under the test
  * runner with none set, null too: a test never reads the real agent files
  * by forgetting to set it.
  */
 export function agentsFolder(env: NodeJS.ProcessEnv = process.env): string | null {
-  const set = env[AGENTS_DIR_ENV];
+  const set = testSetting(env, "agents");
   if (set !== undefined) return set === "" ? null : set;
   if (underTest(env)) return null;
   return join(homedir(), ".claude", "agents");

@@ -204,8 +204,8 @@ export type Shown =
  * Bring the pane's tab forward in Rex's app: make it the session's own tab
  * in front, then ask the app to show that session and tab. The app takes
  * the second only while its Remote Control setting is on (off as Rex comes;
- * found 2026-11-22, when Show in Rex kept him on the last tab he was in):
- * the first still holds, and the caller brings Rex forward and says which
+ * found 2026-11-22, when Show in Rex kept the person on the last tab they were
+ * in): the first still holds, and the caller brings Rex forward and says which
  * tab to click.
  */
 export async function showPane(command: string, pane: string): Promise<Shown> {

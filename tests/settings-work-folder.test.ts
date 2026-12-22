@@ -212,7 +212,7 @@ test("no connector tool and no command or option of tasks was added: the lists a
     "read_decision: id,for",
     "change_decision: id,change,why,question,reason,reason_why,what_waits,options,pick,pick_why,files,for",
     "close_decision: id,how,why,for",
-    // Batch 37: his answer, recorded by a session he opened.
+    // Batch 37: the person's answer, recorded by a session they opened.
     "answer_decision: id,option,words",
   ]);
   const commands = helpText()

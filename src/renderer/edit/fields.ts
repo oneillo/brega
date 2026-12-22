@@ -55,7 +55,7 @@ import type { Shell } from "../shell/shell.ts";
 import { firstAction } from "../start/index.ts";
 import { startable, stateOf } from "../start/state.ts";
 import { finishedBy } from "../trail/finished.ts";
-import { waitingBox } from "../waiting/index.ts";
+import { SETTLE_MS, waitingBox } from "../waiting/index.ts";
 import { dayFromWords, dayLabel, nextWeek } from "./days.ts";
 import { make } from "./dom.ts";
 import type { Edits } from "./edits.ts";
@@ -676,7 +676,7 @@ export function createFields(shell: Shell, edits: Edits): Fields {
       const words = detail === null ? null : whoWords(detail);
       whoNote.hidden = words === null;
       if (words !== null && whoNote.textContent !== words) whoNote.textContent = words;
-      // Only where Start can run on this Mac: "Start again" under a greyed Start would send him nowhere (reviewer, R-12).
+      // Only where Start can run on this Mac: "Start again" under a greyed Start would send the person nowhere (reviewer, R-12).
       const answer = detail !== null && !detail.startNeeds && stateOf(detail, new Date())?.kind === "handed-back";
       answerHow.hidden = !answer;
       if (answer) notes.setAttribute("aria-describedby", answerHow.id);
@@ -763,7 +763,8 @@ export function createFields(shell: Shell, edits: Edits): Fields {
       const again = built.waiting.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(had)}"]`);
       if (again) again.focus({ preventScroll: true });
       // Approved, so Approve is gone: the keys go to Start, in the row of actions above, now there (G-4).
-      else landOn(firstAction(shell));
+      // They settle there: a quick second Return or Space starts nothing (B40-1).
+      else landOn(firstAction(shell), { settle: SETTLE_MS });
     },
     focusDefer() {
       built?.focusDefer();

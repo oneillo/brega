@@ -1,6 +1,6 @@
 // Six promises the window's main side keeps that no test held before
 // (Batch 23, B23-21). Each was shown to fail with its guard broken.
-// - W5: only Command-Z after his own finish takes back the next one of a
+// - W5: only Command-Z after your own finish takes back the next one of a
 //   repeating task; a plain Bring back leaves it (src/main/ipc.ts, apply).
 // - W13: "Writer stopped before it was done" quotes the last line that
 //   session wrote, not a line someone else wrote after (ipc.ts, detailOf).
@@ -64,7 +64,7 @@ test("W13: a task its session stopped on quotes that session's last line, not on
       s.setSessionPlace(YOU, session.id, "pane-1");
       s.addTrailLine(inSession(session), id, "Outlined three openings.");
       s.endSession(YOU, session.id);
-      // After it stopped: a session he started himself writes on the task.
+      // After it stopped: a session you started yourself writes on the task.
       s.addTrailLine(OWN, id, "Looked over the outline from my own session.");
     },
   });

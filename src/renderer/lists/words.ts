@@ -42,9 +42,9 @@ export function agentName(name: string): string {
 }
 
 /**
- * A session he didn't start from Brega that carries the mark of one nobody
- * watches (a relay's, say): Brega has no record of it, only the mark, which
- * the decisions it asks, reads, confirms or closes keep (B36-S5).
+ * A session the person didn't start from Brega that carries the mark of one
+ * nobody watches (a relay's, say): Brega has no record of it, only the mark,
+ * which the decisions it asks, reads, confirms or closes keep (B36-S5).
  */
 export const RUN_NOBODY_WATCHED = "A run nobody watched";
 

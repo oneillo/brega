@@ -47,12 +47,12 @@
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { APP_ID } from "../name.ts";
+import { mustSet, testSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
 import type { Action } from "./access.ts";
 import { copiesFolder } from "./db.ts";
 import { createStore } from "./open.ts";
 import {
-  DATA_DIR_ENV,
   StoreError,
   type Actor,
   type By,
@@ -283,17 +283,18 @@ export interface Store {
 /**
  * The folder that holds the database and its copies, named by the app's ID.
  * Fixed: it never depends on the app's name. (It moved once, with the ID,
- * in Batch 19.) DATA_DIR_ENV points it elsewhere (tests, trial runs).
+ * in Batch 19.) A test setting points it elsewhere for tests and trial runs
+ * (test-settings.ts), never in the app people install.
  * Under the test runner (NODE_TEST_CONTEXT is set, in `env` or in this
  * program's own environment) it refuses to give the real folder, so no test
  * can reach your real tasks by forgetting to set it, or by passing an
  * environment of its own.
  */
 export function dataFolder(env: NodeJS.ProcessEnv = process.env): string {
-  const set = env[DATA_DIR_ENV];
+  const set = testSetting(env, "dataDir");
   if (set) return set;
   if (underTest(env)) {
-    throw new StoreError("not_allowed", `A test must set ${DATA_DIR_ENV} to a throwaway folder.`);
+    throw new StoreError("not_allowed", mustSet("dataDir", "a throwaway folder"));
   }
   return join(homedir(), "Library", "Application Support", APP_ID);
 }

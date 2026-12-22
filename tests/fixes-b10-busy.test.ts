@@ -11,13 +11,14 @@
 // The file is held the way the tests of F-37 hold it: a second connection
 // with BEGIN IMMEDIATE. The real app, hidden, on a throwaway folder, with
 // stand-ins for rex and claude; a shorter wait for the file where the test
-// waits for it to run out (GIVE_UP_ENV, read only under the test runner).
+// waits for it to run out (TEST_ONLY.giveUpMs, read only under the test runner).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import type { Page } from "playwright-core";
-import { GIVE_UP_ENV, windowTurns } from "../src/main/turn.ts";
+import { windowTurns } from "../src/main/turn.ts";
+import { TEST_ONLY } from "../src/test-settings.ts";
 import { openStore } from "../src/store/index.ts";
 import { FILE_STAYED_BUSY, WAITING_FOR_FILE } from "../src/window/words.ts";
 import { standIns } from "./helpers/launch-standins.ts";
@@ -151,7 +152,7 @@ test("R-4 and R-3: Command-Z while an edit waits for the file takes back that ed
 
 test("R-2, R-6 and R-7: the window says it waits until the answer, in its own look; when the wait runs out the notes stay in their box, and leaving it again saves them and clears the failure", async (t) => {
   const { page, store } = await launchApp(t, {
-    env: { [GIVE_UP_ENV]: "3000" },
+    env: { [TEST_ONLY.giveUpMs]: "3000" },
     prepare: (s) => void s.addTask(CLI, { title: "Plan the trip", due: TODAY, notes: "old notes" }),
   });
   await openTask(page, 1);

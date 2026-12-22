@@ -31,7 +31,7 @@ const TOOLS = [
   "read_decision",
   "change_decision",
   "close_decision",
-  // Batch 37: his answer, recorded by a session he opened.
+  // Batch 37: the person's answer, recorded by a session they opened.
   "answer_decision",
 ];
 
@@ -48,7 +48,7 @@ test("the handshake: protocol version, name, plain instructions", async (t) => {
   assert.deepEqual(asked.result.capabilities, { tools: { listChanged: false } });
   const words: string = asked.result.instructions;
   assert.match(words, /T-1, T-2/);
-  // An agent once told him only "T-43", which he couldn't place (feedback 2026-11-22).
+  // An agent once told the person only "T-43", which they couldn't place (feedback 2026-11-22).
   assert.match(words, /name it by its title first, then its id/);
   assert.match(words, /trail with who made it/);
   assert.match(words, /past_due, today, tomorrow, upcoming or no_date/);

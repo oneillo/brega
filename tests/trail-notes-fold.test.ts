@@ -2,7 +2,7 @@
 // task's notes keeps the whole old text on its trail, and the window used to
 // draw every copy whole, so forty edits of long notes made the pane 77 screens
 // long. Now each old copy is folded under one line that says how long it was,
-// closed until he opens it. Only the window folds: the trail kept in the file,
+// closed until you open it. Only the window folds: the trail kept in the file,
 // and what agents read, stay whole and the same.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -96,7 +96,7 @@ test("forty changes of 3,000-character notes: the pane is short, every old copy 
   assert.ok(folds[6]!.whole, "its text shown whole, not cut to a few lines");
   assert.equal(folds[6]!.selectable, "text", "the old text can be selected to copy");
 
-  // An agent adds a line while it is open: the trail is drawn again, and the fold he opened stays open.
+  // An agent adds a line while it is open: the trail is drawn again, and the fold you opened stays open.
   store.addTrailLine(OWN, id, "Checked the train times for the 15th.");
   await page.waitForFunction(() => document.querySelectorAll("#detail-trail .trail-line").length === 42, undefined, { timeout: 5_000 });
   folds = await readFolds(page);

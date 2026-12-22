@@ -138,12 +138,12 @@ export function refusal(actor: Actor, action: Action, task: Task): string | null
   return null;
 }
 
-// Decisions (Batch 36; spec, "Decisions: the calls only he can make"). Who
-// may do what is the table at the end of review/decisions-plan.md:
+// Decisions (Batch 36; spec, "Decisions"). Who may do what is the table at the
+// end of review/decisions-plan.md:
 //
 //                         Ask   List and read     Replace   Confirm, withdraw, close
 //   The window            no    yes               no        no      (answers: decide.ts)
-//   His own session       3     all               its own   any
+//   The person's own      3     all               its own   any
 //   With the mark         3     by name           its own   any, by name
 //   Start, watched        3     own and task's    its own   its own
 //   A hand-off            1     own and task's    its own   its own
@@ -151,10 +151,16 @@ export function refusal(actor: Actor, action: Action, task: Task): string | null
 //
 // "Its own" is the session that asked, worked out as for reminders
 // (sessionKeyOf in reminders.ts): a started session's record, or the key the
-// connector process that serves a session he started made for itself. The
-// mark is NOBODY_WATCHING_ENV on the connector. None of it comes from the agent.
+// connector process that serves a session the person started made for itself.
+// The person's own, with no mark, may also record the person's answer to one
+// another session asked (answer-session.ts, Batch 37).
+// The mark is NOBODY_WATCHING_ENV on the connector. None of it comes from the
+// agent.
 
-/** What an agent may do with a decision. His answer is the window's alone (decide.ts). */
+/**
+ * What an agent may do with a decision. Answering isn't here: the person does,
+ * in the window (decide.ts), or through a session they opened (answer-session.ts).
+ */
 export type DecisionAct = "ask" | "list_all" | "read" | "replace" | "confirm" | "withdraw" | "close";
 
 /** Who is calling about decisions, as the connector worked it out. */
@@ -175,7 +181,7 @@ export const DECISIONS_AGENTS_ONLY = "Only an agent's session, through the tasks
 /** Whether this is an agent's session reached through the connector: the only caller of the agents' doors. */
 export const decisionAgent = (actor: Actor) => (actor.kind === "own session" || actor.kind === "started session") && actor.via === "connector";
 
-/** Whether this caller sees every decision, and the names in use: a session he started himself, with no mark. */
+/** Whether this caller sees every decision, and the names in use: a session the person started themselves, with no mark. */
 export const seesAllDecisions = (c: DecisionCaller) => c.actor.kind === "own session" && !c.marked;
 
 /** Whether nobody watches this caller: a run Brega started that nobody watches, or a session with the mark. */
@@ -183,8 +189,8 @@ export const decisionUnwatched = (c: DecisionCaller) => c.marked || unwatched(c.
 
 /**
  * Whether the caller can see this decision at all: its own; for a session
- * Brega started, its task's too; for a session he started, every one, or
- * with the mark, those of the name the call gave (`named`, a name key).
+ * Brega started, its task's too; for a session the person started, every one,
+ * or with the mark, those of the name the call gave (`named`, a name key).
  */
 export function decisionInScope(c: DecisionCaller, d: DecisionSeen, named: string | null): boolean {
   if (d.askerKey === c.key) return true;

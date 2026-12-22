@@ -12,11 +12,13 @@ import { actorFromEnvironment } from "../store/actor.ts";
 import { STATUSES, StoreError, databaseFile, dataFolder, openDefaultStore, timeGroup, today, type Actor, type Store, type Task } from "../store/index.ts";
 import { howMany, LIMITS } from "../store/inputs.ts";
 import { APP_NAME, COMMAND } from "../name.ts";
+import { refusedFolder } from "../refused-settings.ts";
 import { nextMade } from "../store/repeat.ts";
 import { UsageError, parseCommand, type Command } from "./args.ts";
 import { doctor } from "./doctor.ts";
 import { handoffsRefusal, startHandoffs } from "./handoffs.ts";
 import { stepAside } from "../launch/own-scheduler.ts";
+import { markHandoffsRan, ranMark } from "../launch/scheduler.ts";
 import { listLines, shown, taskDetail } from "./words.ts";
 
 export const WORKED = 0;
@@ -45,6 +47,12 @@ export function run(argv: string[], env: NodeJS.ProcessEnv, io: Output): number 
     io.out(helpText());
     return WORKED;
   }
+  // A trial run pointed at another data folder, which the app people install doesn't take: it stops, or it would act on the real tasks.
+  const elsewhere = refusedFolder(env);
+  if (elsewhere !== null) {
+    io.err(elsewhere);
+    return FAILED;
+  }
   // Before the store is opened: a file that won't open is one of the things it reports.
   if (command.name === "doctor") return doctor(env, io, command.json);
   // A session the app started is refused before the file is opened.
@@ -66,6 +74,16 @@ export function run(argv: string[], env: NodeJS.ProcessEnv, io: Output): number 
     store = openDefaultStore(env);
   } catch (error) {
     io.err(error instanceof StoreError ? error.message : cantOpen(error, env));
+    // A hand-off check that couldn't open the file still leaves its note with
+    // the fixed "failed" code, never the error's words, so Settings and doctor
+    // say the last check failed (handoffs.ts, exit code 2; Batch 40, B40-6).
+    if (command.name === "start-handoffs") {
+      try {
+        markHandoffsRan(dataFolder(env), ranMark(env), "failed");
+      } catch {
+        // No data folder named: there is nowhere to leave it.
+      }
+    }
     return FAILED;
   }
   if (command.name === "start-handoffs") {

@@ -1,20 +1,20 @@
-// Decisions: the calls only he can make (Batch 36; the behaviour is spec.md,
-// "Decisions: the calls only he can make", the plan is
-// review/decisions-plan.md, and the shapes are at the end of types.ts).
-// These are the agents' doors, through the connector: ask, list, read,
-// replace or confirm, and withdraw or close. His answer is the window's own
-// door, decide.ts, which nothing the connector loads can reach, or through a
-// session he opened, answer-session.ts (Batch 37). Every agent's line on a
-// decision's trail keeps the session's key, so the one that asked, replaced
-// or confirmed it can't record his answer.
+// Decisions: the calls only the person can make (Batch 36; the behaviour is
+// spec.md, "Decisions", the plan is review/decisions-plan.md, and the shapes
+// are at the end of types.ts). These are the agents' doors, through the
+// connector: ask, list, read, replace or confirm, and withdraw or close. The
+// person's answer is the window's own door, decide.ts, which nothing the
+// connector loads can reach, or through a session they opened,
+// answer-session.ts (Batch 37). Every agent's line on a decision's trail keeps
+// the session's key, so the one that asked, replaced or confirmed it can't
+// record the person's answer.
 //
 // The rules, kept here whoever calls:
 // - Who may do what is access.ts (decisionRefusal). Who asked, whether
 //   anyone watched and "the same session" come from the Actor, the
 //   connector's key (sessionKeyOf, as for reminders) and the connector's
 //   mark, never from what the agent passes.
-// - Every decision waits for his answer. Past a cap the agent is told not to
-//   make the call itself (DECISION_CAP_WORDS). The caps count open ones,
+// - Every decision waits for the person's answer. Past a cap the agent is told
+//   not to make the call itself (DECISION_CAP_WORDS). The caps count open ones,
 //   but for how many one session may ask in all (B36-S7).
 // - A started session's every write here also writes one line on its task,
 //   with none of the decision's words, so a run nobody watched counts it in
@@ -214,7 +214,8 @@ export function decisionTrailOf(db: DatabaseSync, id: DecisionId): DecisionTrail
 /**
  * Adds a line to a decision's trail. The only way its lines are written.
  * `key` is the session's key (sessionKeyOf) for an agent's line, kept so no
- * process that asked, replaced or confirmed it records his answer (Batch 37).
+ * process that asked, replaced or confirmed it records the person's answer
+ * (Batch 37).
  */
 export function addDecisionTrail(db: DatabaseSync, id: DecisionId, at: Moment, by: By, kind: DecisionTrailKind, text: string, key: string | null = null): void {
   db.prepare(
@@ -315,8 +316,8 @@ function lineOnItsTask(db: DatabaseSync, actor: Actor, d: Pick<Decision, "taskId
 
 /**
  * Who did it, as kept on the decision: byOf, with the mark kept too. A
- * session he started that carries the mark has no record of its own, so its
- * By would read as a session he watches; it says nobody watched instead
+ * session the person started that carries the mark has no record of its own, so
+ * its By would read as a session they watch; it says nobody watched instead
  * (attended false, as a hand-off's), on every decision write (B36-S5).
  */
 function byOfCaller(c: DecisionCaller): By {
@@ -587,7 +588,8 @@ export function changeDecision(
         return readDecisionRow(db, id);
       }
       // A confirm writes at most one line a day for each session: the stale mark is counted in days, and
-      // each session that confirms it is on its trail, so none of them records his answer (Batch 37).
+      // each session that confirms it is on its trail, so none of them records the person's answer
+      // (Batch 37).
       const lastConfirm = db
         .prepare("SELECT at FROM decision_trail WHERE decision_id = ? AND kind = 'confirmed' AND by_key = ? ORDER BY id DESC LIMIT 1")
         .get(id, c.key) as { at: string } | undefined;
@@ -627,7 +629,7 @@ export function closeDecision(
       if (how === "done" && d.state !== "answered") {
         throw refused(d.state === "open" ? `${d.ref} has no answer yet. Withdraw it if it is no longer needed.` : stateWords(d));
       }
-      // Until a session reads it, he can still change it: close only on an answer that stands (B36-S8).
+      // Until a session reads it, the person can still change it: close only on an answer that stands (B36-S8).
       if (how === "done" && d.answer?.readAt === null) {
         throw refused(`No session has read the person's answer to ${d.ref} yet, so they can still change it. List the decisions for "${d.name}" (list_decisions) to read it as it stands, act on it, then close it.`);
       }
@@ -670,7 +672,7 @@ export function byWords(by: By): string {
   }
 }
 
-/** What starts each later line of his words in a decision's block. */
+/** What starts each later line of the person's words in a decision's block. */
 const WORDS_UNDER = "  ";
 
 /**
@@ -689,19 +691,20 @@ export function decisionBlock(d: Decision, now: Moment): string {
           : "Closed: acted on.";
   const lines = [`${d.ref}, for "${d.name}". ${state}`, wordsBlock(d)];
   if (d.taskId !== null) lines.push(`Task: ${taskRef(d.taskId)}`);
-  // A session with the mark has no record: its By is a session he started, which it isn't.
+  // A session with the mark has no record: its By is a session the person started, which it isn't.
   const asker = d.askedBy.kind === "own session" && d.unwatched ? "a session started with nobody watching" : byWords(d.askedBy);
   lines.push(`Asked by ${asker} on ${when(d.askedAt)}${d.unwatched ? ", from a run nobody watched" : ""}.`);
   const stale = notConfirmedDays(d, now);
   if (stale !== null) lines.push(`Not confirmed for ${stale} days: confirm it still stands (change_decision) or withdraw it (close_decision).`);
   if (d.answer !== null) {
     const a = d.answer;
-    // The option by its number only, listed above, and his words on a line of their own: an option's
-    // name can't read as his words, and no line an agent wrote starts "Their words:" (B36-S4).
+    // The option by its number only, listed above, and the person's words on a line of their own: an
+    // option's name can't read as their words, and no line an agent wrote starts "Their words:"
+    // (B36-S4).
     const choice = a.option === null ? "thoughts only" : `option ${a.option + 1}`;
     lines.push(`The person's answer: ${choice}, on ${when(a.at)}, ${a.through === "session" ? "through a session they opened" : "in the window"}.`);
-    // Each later line of his words indented: typed through a session, a line of them can't start
-    // a line of this block, such as a second "The person's answer:" (B37-S4).
+    // Each later line of the person's words indented: typed through a session, a line of them
+    // can't start a line of this block, such as a second "The person's answer:" (B37-S4).
     if (a.words !== "") lines.push(`Their words: ${a.words.split("\n").join(`\n${WORDS_UNDER}`)}`);
     if (a.readAt !== null) lines.push(`Read by ${byWords(a.readBy!)} on ${when(a.readAt)}. It stands.`);
     // Only an answered one can still change: a closed one never says so (B36-S8).

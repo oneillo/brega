@@ -9,8 +9,8 @@
 //   fixed code beside its note (never its own words), which Settings' row and
 //   doctor show; anything else written there reads as unknown.
 // - B39-1 (its "Also"): a session with the nobody-watching mark is kept as
-//   one nobody watched on every write to his task, through the connector and
-//   at the command line.
+//   one nobody watched on every write to the person's task, through the
+//   connector and at the command line.
 // - B39-5: a work folder chosen and since gone is told apart from none chosen.
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
@@ -50,7 +50,7 @@ function mac(t: TestContext) {
 test("B39-8: once Brega's own scheduler is switched off, the task's line and hand_off say at once that nothing starts hand-offs", async (t) => {
   const { app, data, env } = mac(t);
   turnOn(env, app.command);
-  // Its run a minute ago left its note, with its own mark. Then he switched it off.
+  // Its run a minute ago left its note, with its own mark. Then the person switched it off.
   markHandoffsRan(data, ranMark({ [OWN_RUN_ENV]: "1" }));
   assert.equal(handoffsStarter(env), true, "on: something starts them");
   turnOff(env);
@@ -224,7 +224,7 @@ test("B39-1: at the command line, in a shell of a session with the mark, the sam
   ran = tasks(dir, ["drop", String(two.id), "--note", "Not needed."], shell);
   assert.equal(ran.code, 0, ran.err);
   assert.equal(store.trail(window, two.id).at(-1)!.by.attended, false);
-  // His own session's shell, with no mark: as before.
+  // The person's own session's shell, with no mark: as before.
   const three = store.addTask(window, { title: "Book the dentist" });
   ran = tasks(dir, ["done", String(three.id), "--note", "Booked."], { CLAUDECODE: "1" });
   assert.equal(ran.code, 0, ran.err);
@@ -241,7 +241,7 @@ test("B39-5: a work folder chosen and since gone is told apart from none chosen,
   mkdirSync(join(home, "Projects"));
   writeFileSync(join(data, WORK_FOLDER_FILE), "~/Projects\n");
   assert.deepEqual(workFolderShown(data, home), { folder: "~/Projects" });
-  renameSync(join(home, "Projects"), join(home, "Work")); // he renames it in Finder
+  renameSync(join(home, "Projects"), join(home, "Work")); // the person renames it in Finder
   assert.deepEqual(workFolderShown(data, home), {
     folder: null,
     lost: "Your work folder, ~/Projects, isn't there any more. Sessions you start work in your home folder until you choose one.",

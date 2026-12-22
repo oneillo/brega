@@ -80,7 +80,7 @@ test("a word is said before it is used: relay, the nobody-watching mark, Corillo
   assert.ok(README.slice(firstRelay, firstRelay + 400).includes("a script that runs Claude Code sessions one after another, with nobody at the keyboard"), "the README says what a relay is where it first names one");
   assert.ok(README.indexOf("TASKS_NOBODY_WATCHING=1") < README.indexOf("a session marked as nobody watching") + 400, "the mark is named beside its first use");
   assert.equal(README.indexOf("Corillo, a Markdown editor"), README.indexOf("Corillo"), "Corillo is said to be a Markdown editor where the README first names it");
-  assert.ok(HELP.includes("(A relay: a script that runs sessions one after another, unwatched.)"));
+  assert.ok(HELP.includes("(A relay: a script running sessions one after another, unwatched.)"));
   assert.ok(HELP.indexOf("A relay: a script") < HELP.indexOf("as a relay or scheduled run may be"), "Help says what a relay is before its Reminders part names one again");
 });
 

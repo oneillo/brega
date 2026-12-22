@@ -1,4 +1,4 @@
-// His notes of 2026-11-22, in the real app with its window hidden, on a
+// The owner's notes of 2026-11-22, in the real app with its window hidden, on a
 // throwaway folder:
 // - the facts' line ("T-2 · Open · made today, ...") sits right under the
 //   title, before anything else, so a task's ID is seen without scrolling;

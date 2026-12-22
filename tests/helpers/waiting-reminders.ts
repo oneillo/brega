@@ -1,4 +1,4 @@
-// Reminders waiting for his OK, for Review's tests (Batch 34): made the only
+// Reminders waiting for your OK, for Review's tests (Batch 34): made the only
 // way they are, by a started session nobody watched calling the store's
 // addReminder, with the two lists picked in a throwaway data folder. Nothing
 // here reaches Apple Reminders: a run nobody watched never calls the bridge
@@ -33,7 +33,7 @@ export function unwatchedRunOn(store: Store, title = "Plan the week"): Actor {
   return { kind: "started session", via: "connector", session };
 }
 
-/** A reminder from that run: it waits for his OK. */
+/** A reminder from that run: it waits for your OK. */
 export async function waitingReminder(store: Store, run: Actor, role: ListRole, reminder: NewReminder): Promise<WaitingReminder> {
   const outcome = await addReminder(store, UNREACHED, run, null, role, reminder);
   if (outcome.kind !== "waiting") throw new Error("A run nobody watched sent a reminder without his OK.");
@@ -54,7 +54,7 @@ export function picked(t: TestContext, folder: string): { reminders: RemindersSt
 /**
  * The app, hidden, on a throwaway data folder with both lists picked and the
  * stand-in for Reminders: `prepare` sets up tasks as launchApp's does, then
- * `reminders` adds what waits for his OK (it may wait on the store), all
+ * `reminders` adds what waits for your OK (it may wait on the store), all
  * before the app opens the file.
  */
 export async function launchWithReminders(

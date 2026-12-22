@@ -23,7 +23,7 @@
 // app ID: no request names a file, so a program that starts the helper
 // itself can't hand it a lists file of its own. A trial run on another data
 // folder reaches no list (it fails closed). The one other thing either
-// touches is the names and IDs of all his lists, for Settings to show him.
+// touches is the names and IDs of all your lists, for Settings to show you.
 // No agent sees them.
 
 import { readFileSync } from "node:fs";
@@ -31,13 +31,6 @@ import { join } from "node:path";
 
 /** The file in the data folder that names the two lists, by ID. Written only by Settings. */
 export const REMINDER_LISTS_FILE = "reminder-lists.json";
-
-/**
- * A stand-in for the helper: a program that keeps the helper's contract.
- * Under the test runner the bridge reaches nothing else: without this set,
- * it refuses (as `rex`, `claude` and `open` are refused).
- */
-export const REMINDERS_HELPER_ENV = "TASKS_REMINDERS_HELPER";
 
 /** The two lists an agent may use, by role. An agent names the role, never the list. */
 export const LIST_ROLES = ["personal", "shared"] as const;
@@ -48,11 +41,11 @@ export type ListRole = (typeof LIST_ROLES)[number];
  * - not_determined: never asked (or asked again after a new build, if macOS forgets).
  * - allowed: full access.
  * - denied: refused, or turned off in System Settings.
- * - restricted: not his to give (a managed Mac).
+ * - restricted: not the person's to give (a managed Mac).
  */
 export type Access = "not_determined" | "allowed" | "denied" | "restricted";
 
-/** One of his Reminders lists, as Reminders has it now. */
+/** One of your Reminders lists, as Reminders has it now. */
 export interface ReminderList {
   id: string;
   name: string;
@@ -120,12 +113,12 @@ export class RemindersError extends Error {
 /**
  * The bridge: everything Brega does with Reminders goes through this.
  * Nothing here asks macOS for access but askForAccess, and that is called
- * only from his click in Settings.
+ * only from your click in Settings.
  */
 export interface RemindersBridge {
   /** Brega's access now. Never asks. */
   access(): Promise<Access>;
-  /** Ask macOS for access (its own prompt, naming Brega). Only from his pick or new list in Settings. */
+  /** Ask macOS for access (its own prompt, naming Brega). Only from your pick or new list in Settings. */
   askForAccess(): Promise<Access>;
   /** Every list's ID and name, for Settings only. Never asks: no_access unless allowed. */
   allLists(): Promise<ReminderList[]>;

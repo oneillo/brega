@@ -12,8 +12,9 @@ import { agentLabel, agentsFolder, listAgents } from "../launch/agents.ts";
 import { NOT_SWITCHED, showInRex, startOnTask } from "../launch/index.ts";
 import { sessions as rexSessions } from "../launch/rex.ts";
 import { handoffsStarter } from "../launch/scheduler.ts";
-import { CLAUDE_URL, launchSetup, OPEN_ENV, REX_URL, rexCommand, rexHere, SetupMissing, startNeeds } from "../launch/setup.ts";
+import { CLAUDE_URL, launchSetup, REX_URL, rexCommand, rexHere, SetupMissing, startNeeds } from "../launch/setup.ts";
 import { StoreError, type Store, type Task } from "../store/index.ts";
+import { testSetting } from "../test-settings.ts";
 import type { ActionResult, AgentChoice, Detail } from "../window/contract.ts";
 import { REX_NOT_RUNNING } from "../renderer/start/state.ts";
 import { forWindow, runningWords, startedWords } from "./said.ts";
@@ -121,7 +122,7 @@ export function startAnswers(store: Store, env: NodeJS.ProcessEnv = process.env)
         throw e;
       }
       try {
-        const result = await showInRex(store, { rex, open: env[OPEN_ENV] || undefined }, YOU, sessionId);
+        const result = await showInRex(store, { rex, open: testSetting(env, "open") || undefined }, YOU, sessionId);
         if (result.ok) return result;
         // Its words name a tab by its own name, which may hold a "T-5" that isn't a reference.
         if (result.message.startsWith(NOT_SWITCHED)) return result;

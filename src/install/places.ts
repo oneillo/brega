@@ -2,7 +2,8 @@
 // to find Claude Code, and the app that is open: the one place that setup
 // (which puts things there) and `tasks doctor` (which checks them) share.
 //
-// Tests point every place at a throwaway folder through the environment.
+// Tests point every place at a throwaway folder through the environment
+// (test-settings.ts; the app people install takes none of it).
 // Under the test runner a place left unset is refused, as the data folder
 // is, so no test can reach the real /Applications, ~/.local/bin or Claude
 // Code's settings by forgetting one.
@@ -10,24 +11,46 @@
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { CLAUDE_ENV, claudePlaces, runnable } from "../launch/setup.ts";
+import { claudePlaces, runnable } from "../launch/setup.ts";
 import { APP_NAME, COMMAND } from "../name.ts";
+import { mustSet, SHIPPED, testSetting, type TestSetting } from "../test-settings.ts";
 import { underTest } from "../under-test.ts";
-
-/** The folder the app is installed in. Default /Applications. */
-export const APPS_DIR_ENV = "TASKS_APPS_DIR";
-/** The folder the command is linked into. Default ~/.local/bin. */
-export const BIN_DIR_ENV = "TASKS_BIN_DIR";
 
 /** A place a test forgot to set. Its message is one plain line. */
 export class PlaceError extends Error {}
 
-function place(env: NodeJS.ProcessEnv, name: string, real: () => string): string {
-  const set = env[name];
+const PLACE_FOR_A_TEST = "a throwaway folder or a stand-in";
+
+function place(env: NodeJS.ProcessEnv, which: TestSetting, real: () => string): string {
+  const set = testSetting(env, which);
   if (set) return set;
-  if (underTest(env)) throw new PlaceError(`A test must set ${name} to a throwaway folder or a stand-in.`);
+  if (underTest(env)) throw new PlaceError(mustSet(which, PLACE_FOR_A_TEST));
   return real();
 }
+
+/** Every place setup and uninstall change, or name: a test copy needs them all named. */
+const TEST_COPY_NEEDS = ["apps", "bin", "claude", "dataDir"] as const satisfies readonly TestSetting[];
+
+/**
+ * Refuse to install or remove anything at the real places from a copy that
+ * takes test settings (scripts/package.mjs --test-build): the app in
+ * /Applications must be one that takes none. One place left out is enough:
+ * the rest would be changed for a copy that is soon gone. Under the test runner
+ * a place left unset is refused above, in its own words.
+ */
+export function refuseTestCopy(env: NodeJS.ProcessEnv, testing: boolean = underTest(env)): void {
+  if (SHIPPED || testing) return;
+  const unset = TEST_COPY_NEEDS.find((which) => !testSetting(env, which));
+  if (unset === undefined) return;
+  throw new PlaceError(`This copy of ${APP_NAME} is only for its own tests. Nothing was changed. ${mustSet(unset, PLACE_FOR_A_TEST)} Make one to install with: node scripts/package.mjs`);
+}
+
+/**
+ * Whether this copy's uninstall may switch off the app's own scheduler for
+ * hand-offs. Outside the test runner that is always the Mac's real one, which
+ * no setting moves (own-scheduler.ts), so a test copy leaves it alone.
+ */
+export const mayStopScheduler = (env: NodeJS.ProcessEnv, testing: boolean = underTest(env)): boolean => SHIPPED || testing;
 
 /** The parts of an app bundle that setup and doctor use. */
 export interface AppParts {
@@ -62,23 +85,23 @@ export function appParts(app: string): AppParts {
 
 /** The app as installed: /Applications/Brega.app. */
 export function installedApp(env: NodeJS.ProcessEnv): AppParts {
-  return appParts(join(place(env, APPS_DIR_ENV, () => "/Applications"), `${APP_NAME}.app`));
+  return appParts(join(place(env, "apps", () => "/Applications"), `${APP_NAME}.app`));
 }
 
 /** Where the command is linked: ~/.local/bin/tasks. */
 export function commandLink(env: NodeJS.ProcessEnv): string {
-  return join(place(env, BIN_DIR_ENV, () => join(homedir(), ".local", "bin")), COMMAND);
+  return join(place(env, "bin", () => join(homedir(), ".local", "bin")), COMMAND);
 }
 
 /**
- * The claude command (TASKS_CLAUDE, as for Start), or null if there is none.
+ * The claude command (a test's stand-in, as for Start), or null if there is none.
  * First where Start and the hand-offs look (claudePlaces, with the home they
  * use), so all three find the same one; then the PATH, so setup can still
  * register the connector for a Claude Code only the shell knows. Doctor says
  * when the one found is somewhere Start won't look.
  */
 export function claudeCommand(env: NodeJS.ProcessEnv): string | null {
-  const set = place(env, CLAUDE_ENV, () => "");
+  const set = place(env, "claude", () => "");
   if (set) return runnable(set) ? set : null;
   const onPath = (env.PATH ?? "").split(":").filter(Boolean).map((folder) => join(folder, "claude"));
   return [...claudePlaces(env.HOME || homedir()), ...onPath].find(runnable) ?? null;

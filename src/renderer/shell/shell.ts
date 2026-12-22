@@ -17,7 +17,7 @@
 //   what, with an agent's own summary set apart. Item 3 also adds to the
 //   rows the lists draw (src/renderer/agents/): Review's finished rows with
 //   what the agent did and their buttons, and a row an agent is working on now.
-// Batch 34 adds #detail-reminder: a reminder waiting for his OK, opened
+// Batch 34 adds #detail-reminder: a reminder waiting for your OK, opened
 // (src/renderer/waiting/reminders.ts). It isn't a task, so it has its own
 // place in the state (`reminder`): a reminder open means no task is, and the
 // other parts draw nothing.

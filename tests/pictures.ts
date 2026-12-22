@@ -1217,7 +1217,8 @@ const SCENES: Scene[] = [
   { name: "b25-fixes-gone-file", width: 900, height: 640, env: linksHome, extra: goneFileTask, set: async (_app, page, ids) => openTask(page, ids.extra) },
   // Batch 25 fixes: end
   // Batch 26 Part A: start. The states the ten frictions Batch 25 left for later show in, before a fix.
-  // B-5: an agent finished a task he could see in Today. Before: its row just goes, with no word.
+  // B-5: an agent finished a task the person could see in Today. Before: its row just goes, with no
+  // word.
   {
     name: "b26-agent-finished",
     width: 900,
@@ -1347,7 +1348,8 @@ const SCENES: Scene[] = [
     },
   },
   // Batch 29, item 3: Help's words for a newcomer, cropped so a phone shows them. A task's details (Suggested agent), and Agents (Rex, Settings, a hand-off).
-  ...(["details", "agents"] as const).map((part) => ({
+  // Batch 40 review: Decisions, where an answer away from the Mac is described.
+  ...(["details", "agents", "decisions"] as const).map((part) => ({
     name: `b29-help-${part}`,
     width: 900,
     height: 640,
@@ -1529,7 +1531,7 @@ const SCENES: Scene[] = [
       await settle(page);
     },
   },
-  // A-1: an agent finished a task he could see in Today: the notice says it left, and that it is in Review.
+  // A-1: an agent finished a task the person could see in Today: the notice says it left, and that it is in Review.
   {
     name: "b26-list-agent-finished",
     width: 900,
@@ -1587,9 +1589,9 @@ const SCENES: Scene[] = [
   },
   // Batch 26 fix: end
   // Batch 34: Settings' Reminders part with two made-up lists picked, and a
-  // reminder waiting for his OK in Review, its row and opened. The stand-in
-  // for Reminders, never the real one; the reminders come from a run nobody
-  // watched, made once the window is open.
+  // reminder waiting for the person's OK in Review, its row and opened. The
+  // stand-in for Reminders, never the real one; the reminders come from a run
+  // nobody watched, made once the window is open.
   {
     name: "b34-settings-reminders",
     width: 900,
@@ -1678,6 +1680,22 @@ const SCENES: Scene[] = [
       await page.click("#detail-decision .decision-answer.primary");
       await page.waitForSelector("#detail-decision .decision-answer-box");
       await page.waitForSelector("#notice .notice-undo");
+      await page.mouse.move(2, 2);
+      await settle(page);
+    },
+  },
+  // Batch 40's read (review/batch-40/reader.md, B40-9): a waiting reminder open in the smallest window (560 by 400).
+  {
+    name: "b40-reminder-smallest",
+    width: 560,
+    height: 400,
+    env: (t) => remindersStandIn(t, { access: "allowed", lists: ["Errands", "Family"] }).env,
+    extra: waitingTask,
+    set: async (_app, page, ids, store) => {
+      const cake = await waitingReminders34(store, ids.extra);
+      await tab(page, "review");
+      await page.click(`.row[data-reminder-id='${cake}'] .row-title`);
+      await page.waitForSelector("#detail-reminder .reminder-open");
       await page.mouse.move(2, 2);
       await settle(page);
     },

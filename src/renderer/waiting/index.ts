@@ -86,9 +86,10 @@ export function drawWaitingParts(shell: Shell, root: HTMLElement): void {
 
 // The detail --------------------------------------------------------------------------
 
-/** "a hand-off nobody watched", "a session nobody watched". */
+/** "a run nobody watched", as a waiting reminder says it (B40-8); a watched one: "a hand-off", "a session". */
 function runWords(session: Pick<SessionRecord, "handoff" | "attended">): string {
-  return `${session.handoff ? "a hand-off" : "a session"}${session.attended ? "" : " nobody watched"}`;
+  if (!session.attended) return "a run nobody watched";
+  return session.handoff ? "a hand-off" : "a session";
 }
 
 /** "today, 9:14 AM", "Nov 8, 7:55 PM", with the moment it means: never a bare weekday (Batch 25, F-8). */
@@ -213,7 +214,7 @@ export function waitingBox(shell: Shell, detail: Detail, now: Date): HTMLElement
 
   // Who made it, in what kind of run, and when.
   const made = make("p", "waiting-made");
-  // In plain words: no session's or task's number, which he sees nowhere else (Batch 25, F-26).
+  // In plain words: no session's or task's number, which the person sees nowhere else (Batch 25, F-26).
   if (madeIn !== null) {
     const { session } = madeIn;
     made.append(`${agentName(session.agent)} made it in ${runWords(session)}, `);

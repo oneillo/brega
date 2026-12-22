@@ -8,14 +8,14 @@
 // bridge never reads half of it. A broken or missing file is both None
 // (readChosenLists).
 //
-// Access to Reminders is asked for only here, and only on his pick: "Choose a
-// list…", one of his lists, or a new list. Opening Settings reads access
-// without asking, and his lists only once access is allowed; with both rows
-// None it doesn't start the helper at all, so nothing of Reminders' runs
-// before his first pick. A list's name
-// changed in Reminders is followed, in the file and on screen; a list gone
-// from Reminders stays picked, shown as gone, until he picks another (the
-// bridge refuses it to agents meanwhile).
+// Access to Reminders is asked for only here, and only on the person's pick:
+// "Choose a list…", one of their lists, or a new list. Opening Settings reads
+// access without asking, and the person's lists only once access is allowed;
+// with both rows None it doesn't start the helper at all, so nothing of
+// Reminders' runs before their first pick. A list's name changed in Reminders
+// is followed, in the file and on screen; a list gone from Reminders stays
+// picked, shown as gone, until the person picks another (the bridge refuses it
+// to agents meanwhile).
 //
 // The page sends a row and a pick. Only those are read: the row must be one
 // of the two, a list's ID one Reminders has just given, a new list's name
@@ -82,7 +82,7 @@ interface Seen {
   lists: ReminderList[] | null;
 }
 
-/** Read access, and his lists if it is allowed. Never asks. */
+/** Read access, and the person's lists if it is allowed. Never asks. */
 async function see(bridge: RemindersBridge): Promise<Seen> {
   let access: Access | null = null;
   try {
@@ -94,11 +94,12 @@ async function see(bridge: RemindersBridge): Promise<Seen> {
 }
 
 /**
- * The Reminders part as he sees it, from the file and what Reminders said.
- * Names changed in Reminders are followed in the file too. A line shows only
- * when it matters: `message` if given (his pick's outcome); otherwise, when a
- * row has a list, that Brega has no access or couldn't reach Reminders. With
- * both rows None, opening Settings says nothing about Reminders.
+ * The Reminders part as the person sees it, from the file and what Reminders
+ * said. Names changed in Reminders are followed in the file too. A line shows
+ * only when it matters: `message` if given (the outcome of their pick);
+ * otherwise, when a row has a list, that Brega has no access or couldn't reach
+ * Reminders. With both rows None, opening Settings says nothing about
+ * Reminders.
  */
 function shown(data: string, seen: Seen, message: string | null = null): RemindersShown {
   let chosen = readChosenLists(data);
@@ -154,7 +155,7 @@ export function reminderAnswers(isOurs: (caller: Caller) => boolean, data: () =>
     if (!isOurs(caller)) throw new Error("Not the app's own Settings window.");
   };
 
-  /** His pick, kept or refused. Asks macOS for access only here, and only if it was never asked. */
+  /** The person's pick, kept or refused. Asks macOS for access only here, and only if it was never asked. */
   async function choose(role: ListRole, choice: ListChoice): Promise<RemindersShown> {
     const folder = data();
     const reminders = bridge();

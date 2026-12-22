@@ -57,22 +57,21 @@
 // opened in src/main/links.ts, which checks every click again from the store
 // and the disk. The bridge sends it only while the person's click is in effect.
 //
-// Batch 34 (item 2) adds reminders waiting for his OK (spec, "Apple
+// Batch 34 (item 2) adds reminders waiting for the person's OK (spec, "Apple
 // Reminders"): Review's "Waiting for your OK" group carries `reminders`
 // beside its task rows (ReminderRow, built in src/main/views.ts from the
 // window's own door, src/store/approve.ts), and ReviewAction gains three
 // ops for them, answered in src/main/review.ts. Their window part is
 // src/renderer/waiting/ (the opened view) and src/renderer/lists/ (the row).
 //
-// Batch 36 adds the Decisions tab (spec, "Decisions: the calls only he can
-// make"; the lead wrote these first). A decision is not a task: the tab's
-// view carries `decisionGroups` and `closedThisWeek` (DecisionRow, built in
-// src/main/views.ts from the window's own door, src/store/decide.ts) and no
-// task groups. decision() gives one opened (DecisionDetail), decide() sends
-// his answer, its Undo and "Change my answer", answered in src/main/ipc.ts
-// through decide.ts. Its window part is src/renderer/decisions/. Every view
-// carries `decisionCount`, the count on the tab. Command-3 shows Decisions
-// and Command-4 Done.
+// Batch 36 adds the Decisions tab (spec, "Decisions"; the lead wrote these
+// first). A decision is not a task: the tab's view carries `decisionGroups` and
+// `closedThisWeek` (DecisionRow, built in src/main/views.ts from the window's
+// own door, src/store/decide.ts) and no task groups. decision() gives one
+// opened (DecisionDetail), decide() sends the person's answer, its Undo and
+// "Change my answer", answered in src/main/ipc.ts through decide.ts. Its window
+// part is src/renderer/decisions/. Every view carries `decisionCount`, the
+// count on the tab. Command-3 shows Decisions and Command-4 Done.
 //
 // Batch 12 adds Done in groups by day (item 5: a DoneDayKey for each day, built
 // in src/main/views.ts), and a row's `handedBack` (item 7: the mark on a row
@@ -164,13 +163,13 @@ export interface Row extends Omit<Task, "notes"> {
    * on rows that aren't open.
    */
   handedBack?: By | null;
-  /** He has opened it in the window, as the tasks file keeps it (Batch 29): an agent's task is New until then. */
+  /** You have opened it in the window, as the tasks file keeps it (Batch 29): an agent's task is New until then. */
   opened: boolean;
 }
 
 /**
- * A reminder a run nobody watched added, waiting for his OK (Batch 34). It
- * isn't a task: it has no box to tick, no trail and no ID he sees. Approve
+ * A reminder a run nobody watched added, waiting for your OK (Batch 34). It
+ * isn't a task: it has no box to tick, no trail and no ID you see. Approve
  * sends it to Reminders and it leaves Brega; Dismiss drops it.
  */
 export interface ReminderRow {
@@ -183,7 +182,7 @@ export interface ReminderRow {
   day: Day | null;
   /** HH:MM (24-hour). Only with a day. */
   time: string | null;
-  /** Which of his two lists the agent asked for. */
+  /** Which of your two lists the agent asked for. */
   role: ListRole;
   /**
    * The list's name as Settings keeps it, when Settings still names the list
@@ -196,7 +195,7 @@ export interface ReminderRow {
   /** The task that run was started for, by its title: what it was working on. Null if it can't be read. */
   startedFor: string | null;
   createdAt: string;
-  /** What Approve names: what goes is what he read. */
+  /** What Approve names: what goes is what you read. */
   updatedAt: string;
   /** Why the last Approve couldn't send it, in one line. Null if none failed. */
   sendFailure: string | null;
@@ -219,7 +218,7 @@ export interface DecisionRow {
   question: string;
   reason: DecisionReason;
   /**
-   * Who asked, as he reads it: the agent's name for a session Brega started
+   * Who asked, as you read it: the agent's name for a session Brega started
    * ("Writer", "Claude"), "Your session" for one it didn't, as Review does.
    */
   askedBy: string;
@@ -231,14 +230,14 @@ export interface DecisionRow {
   /** Open with no ask, replace or confirm for LIMITS.decisionStaleDays or more: how many days. Null otherwise. */
   notConfirmedDays: number | null;
   state: Decision["state"];
-  /** Only under "Closed this week": who closed it ("You" for his answer, else as askedBy), when, how and why. */
+  /** Only under "Closed this week": who closed it ("You" for your answer, else as askedBy), when, how and why. */
   closedBy?: string;
   closedAt?: string;
-  /** "answered" (he answered; no agent has closed it yet), "done" or "withdrawn". */
+  /** "answered" (you answered; no agent has closed it yet), "done" or "withdrawn". */
   closedHow?: "answered" | "done" | "withdrawn";
   closedWhy?: string | null;
   /**
-   * Added by builder tab in Batch 36: his answer, on a row he answered (state
+   * Added by builder tab in Batch 36: your answer, on a row you answered (state
    * "answered", or "closed" after an answer): which option by its place and
    * name (null for thoughts only), whether it was the pick, and whether an
    * agent has read it. So the closed line can say "You said OK: ...".
@@ -275,14 +274,14 @@ export interface DecisionDetail {
   notConfirmedDays: number | null;
 }
 
-/** The answer buttons and the notice's Undo on the Decisions tab (Batch 36). Only the window can answer. */
+/** The answer buttons and the notice's Undo on the Decisions tab (Batch 36). A session the person opened can record an answer too (src/store/answer-session.ts), but not through these. */
 export type DecisionAction =
   /**
    * "OK, go with this" (option = the pick), "Choose this" (another option) or
    * "Send thoughts only" (option null). `words` is the box, "" if empty.
    * `seen` is the decision's wordsAt as the window showed it: refused once
-   * if it changed since (ActionResult.changed), so what he answers is what he read.
-   * On an answered, unread one, this is "Change my answer".
+   * if it changed since (ActionResult.changed), so what you answer is what you
+   * read. On an answered, unread one, this is "Change my answer".
    */
   | { op: "answer"; id: DecisionId; option: number | null; words: string; seen: string }
   /** The notice's Undo: back to open. Refused once an agent has read the answer. */
@@ -324,7 +323,7 @@ export interface View {
   whoseCounts: Record<Whose, number>;
   /** The count on the Review tab. */
   reviewCount: number;
-  /** The count on the Decisions tab: open decisions, waiting for his answer (Batch 36). */
+  /** The count on the Decisions tab: open decisions, waiting for your answer (Batch 36). */
   decisionCount: number;
   /** Only for { tab: "decisions" }: open decisions by name, the group with the oldest first. */
   decisionGroups?: DecisionGroup[];
@@ -490,7 +489,7 @@ export type ReviewAction =
   /**
    * Approve on an opened reminder (Batch 34): send it to Reminders, where it
    * leaves Brega. `seen` is the updatedAt the opened view showed: refused if
-   * it has changed since, so what goes is what he read. Can't be undone.
+   * it has changed since, so what goes is what you read. Can't be undone.
    */
   | { op: "approve-reminder"; id: number; seen: string }
   /** Dismiss a waiting reminder: it never goes. The notice's Undo is "undo-dismiss-reminder". */
@@ -615,7 +614,7 @@ export interface WindowApi {
   opened(id: TaskId): void;
   /** One decision, opened (Batch 36). Null when there is no such decision. */
   decision(id: DecisionId): Promise<DecisionDetail | null>;
-  /** His answer, "Change my answer", and the notice's Undo (Batch 36). */
+  /** Your answer, "Change my answer", and the notice's Undo (Batch 36). */
   decide(action: DecisionAction): Promise<ActionResult>;
   /** Open one of a decision's files, for the person's click, as openLink does: checked again, and never for a run nobody watched. */
   openDecisionFile(id: DecisionId, target: string): Promise<ActionResult>;

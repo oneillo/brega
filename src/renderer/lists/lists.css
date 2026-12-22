@@ -256,6 +256,21 @@
 .group:is([data-group="waiting"], [data-group="finished"]) .row-meta > :is(.row-day, .row-due, .row-day-none) { min-width: var(--review-day, 0); text-align: right; }
 .group[data-group="waiting"] .row > .row-actions { grid-row: 2; grid-column: 2; align-self: start; }
 .group[data-group="finished"] .row > .row-actions { grid-row: 3; grid-column: 2; align-self: start; }
+/* A reminder waiting in the narrowest list (Batch 40, B40-9): For Reminders
+   and its list don't fit beside its day there, and a day wrapped under them
+   at the width of Review's widest day, its words at that width's right, at a
+   different place on each row. There each reminder has one shape: For
+   Reminders and its list starting where the title starts, then its day
+   ("Time passed" first, when its time went by) on a line of its own,
+   starting there too and as wide as its words. The empty ::before is the
+   line break: with its own line's gap, the day sits 8 under its list, as
+   in the opened reminder. */
+@container list (width < 360px) {
+  #view .group[data-group="waiting"] .row-reminder .row-meta { flex-basis: 100%; margin-left: 0; }
+  #view .group[data-group="waiting"] .row-reminder .row-meta:has(.row-due)::before { content: ""; flex-basis: 100%; order: 1; }
+  #view .group[data-group="waiting"] .row-reminder .row-meta > :is(.row-passed, .row-due) { order: 2; }
+  #view .group[data-group="waiting"] .row-reminder .row-meta > .row-due { min-width: 0; text-align: left; }
+}
 .row-due.late { color: var(--warning-ink); font-weight: 500; }
 /* Ticked a moment ago, before it leaves (F-14): the title in the soft ink, as a done one's. */
 .row.ticking .row-title { color: var(--ink-soft); }
@@ -360,13 +375,13 @@
   #view .row-meta > .row-rex::before { top: 0; bottom: 0; }
 }
 
-/* A reminder waiting for his OK (Batch 34; src/renderer/waiting/reminders.ts
-   draws it opened). Its row is a waiting task's shape: in the tick box's
-   column a bell in the soft ink, for nothing in Brega ticks it; then the
-   title, with "For Reminders" on the tags' tint, its list and its day at the
-   right. A list Settings no longer names for it, a time that passed and a
-   send that failed are in the warning ink, as a past due day is. The
-   failure's reason is one line under the title, cut short, and Dismiss
+/* A reminder waiting for the person's OK (Batch 34;
+   src/renderer/waiting/reminders.ts draws it opened). Its row is a waiting
+   task's shape: in the tick box's column a bell in the soft ink, for nothing in
+   Brega ticks it; then the title, with "For Reminders" on the tags' tint, its
+   list and its day at the right. A list Settings no longer names for it, a time
+   that passed and a send that failed are in the warning ink, as a past due day
+   is. The failure's reason is one line under the title, cut short, and Dismiss
    goes under it. */
 .row-reminder .row-tick { color: var(--ink-soft); }
 .row-reminder-mark { display: block; }

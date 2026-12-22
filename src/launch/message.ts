@@ -38,9 +38,10 @@
 //   followed by another option.
 
 import { CONNECTOR } from "../name.ts";
-import { DATA_DIR_ENV, SESSION_TOKEN_ENV, repeatWords, type SessionRecord, type Task, type TrailEntry, type By } from "../store/index.ts";
+import { SESSION_TOKEN_ENV, repeatWords, type SessionRecord, type Task, type TrailEntry, type By } from "../store/index.ts";
 import { localTime } from "../store/inputs.ts";
-import { AGENTS_DIR_ENV, PLAIN_CLAUDE } from "./agents.ts";
+import { passOn } from "../test-settings.ts";
+import { PLAIN_CLAUDE } from "./agents.ts";
 import { fenceArgs, fenceLine, fenceWhy, type FenceWhy, type WordsFrom } from "./fence.ts";
 import { unwatchedArgs } from "./guard.ts";
 import { tabTitle } from "./rex.ts";
@@ -152,16 +153,18 @@ export const CONNECTOR_TOOLS = `mcp__${CONNECTOR}__*`;
  * agent files the launcher read ("" for none), so the connector checks the
  * names it is given against the same agents in every session, a guarded one
  * included (Batch 7, R-2). Undefined leaves the connector its own default.
+ * The app people install names neither folder: its connector always uses the
+ * same two, and takes no setting for them (test-settings.ts).
  */
 export function connectorConfig(node: string, connector: string, dataFolder: string, agentsFolder?: string | null): string {
-  const agents = agentsFolder === undefined ? {} : { [AGENTS_DIR_ENV]: agentsFolder ?? "" };
+  const agents = agentsFolder === undefined ? {} : passOn({ agents: agentsFolder ?? "" });
   return JSON.stringify({
     mcpServers: {
       [CONNECTOR]: {
         type: "stdio",
         command: node,
         args: [connector],
-        env: { ELECTRON_RUN_AS_NODE: "1", [DATA_DIR_ENV]: dataFolder, [SESSION_TOKEN_ENV]: `\${${SESSION_TOKEN_ENV}}`, ...agents },
+        env: { ELECTRON_RUN_AS_NODE: "1", ...passOn({ dataDir: dataFolder }), [SESSION_TOKEN_ENV]: `\${${SESSION_TOKEN_ENV}}`, ...agents },
       },
     },
   });

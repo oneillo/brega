@@ -2,8 +2,8 @@
 // process, in plain Node (src/main/decisions.ts, src/main/views.ts, the
 // files in src/main/links.ts, and the keys in src/renderer/keys/table.ts).
 // Decisions are put in as an agent session puts them, through the store's
-// own door (askDecision); his answers only through the window's (decide).
-// Every open goes through the stand-in for `open`: nothing opens.
+// own door (askDecision); the person's answers only through the window's
+// (decide). Every open goes through the stand-in for `open`: nothing opens.
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";

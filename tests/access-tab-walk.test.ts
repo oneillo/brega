@@ -529,7 +529,7 @@ interface Ids {
   dropped: number;
   /** The run nobody watched that made the waiting task: it asks for a reminder too (Batch 34). */
   run: Parameters<Store["addTask"]>[0];
-  /** A decision with a page, waiting for his answer (Batch 36). */
+  /** A decision with a page, waiting for the person's answer (Batch 36). */
   decision: number;
 }
 

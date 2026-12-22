@@ -17,7 +17,7 @@ import { launchApp } from "./helpers/window.ts";
 import { openTask } from "./window-agents-helpers.ts";
 import { today } from "./security-window-helpers.ts";
 
-/** A session he started, with the mark: its change_task, as the connector calls the store. */
+/** A session the person started, with the mark: its change_task, as the connector calls the store. */
 const marked: Actor = { kind: "own session", via: "connector", marked: true };
 
 const decisionWords = (task: number) => ({
@@ -35,7 +35,7 @@ const decisionWords = (task: number) => ({
   task,
 });
 
-/** Three of his tasks: one a marked session changed, one a marked session only asked a decision about, one untouched. */
+/** Three of the person's tasks: one a marked session changed, one a marked session only asked a decision about, one untouched. */
 function threeTasks(store: Store) {
   const changed = store.addTask(window, { title: "Renew the passports", due: today() });
   store.updateTask(marked, changed.id, { notes: "The relay's." });

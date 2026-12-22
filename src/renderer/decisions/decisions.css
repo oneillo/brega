@@ -4,7 +4,7 @@
 
 /* Rows: the question, with who asked and how long ago at the right, as a
    task's title and its quiet words; under it, one line in the soft ink: why
-   it is his call, or, closed, who closed it and why. The tick column stays
+   it is your call, or, closed, who closed it and why. The tick column stays
    empty, so the questions start where the names over them start. */
 .row-decision { row-gap: 0; padding-bottom: 8px; }
 .row-decision > .row-decision-line {
@@ -65,7 +65,7 @@
 .decision-option-means { font-size: 13px; line-height: 20px; overflow-wrap: anywhere; user-select: text; }
 .decision-option-changes { color: var(--ink-soft); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; user-select: text; }
 
-/* His words: a box as the open task's notes are. */
+/* Your words: a box as the open task's notes are. */
 #detail-decision .decision-words {
   box-sizing: border-box;
   width: 100%;
@@ -82,7 +82,7 @@
 .decision-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .decision-until { color: var(--ink-soft); font-size: 12px; line-height: 16px; }
 
-/* His answer, as kept: on the accent's tint, as the open row. */
+/* Your answer, as kept: on the accent's tint, as the open row. */
 .decision-answer-box { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: 6px; background: var(--accent-tint); }
 .decision-answer-chosen { color: var(--accent-ink); font: 600 13px/20px var(--ui); overflow-wrap: anywhere; }
 .decision-answer-words { margin: 0; padding-left: 8px; border-left: 2px solid var(--accent); font-size: 13px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }

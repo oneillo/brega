@@ -5,7 +5,7 @@
 // Reminders, and nothing asks macOS for anything. The window itself is tried
 // in settings-reminders-window.test.ts.
 // - Both rows start at None, and looking never asks for access.
-// - Access is asked for only on his pick, and only if it was never asked.
+// - Access is asked for only on your pick, and only if it was never asked.
 // - A pick and a new list are kept by ID, in a private file, written whole.
 // - A name changed in Reminders shows and is kept; a list gone shows as gone
 //   and stays picked.
@@ -51,7 +51,7 @@ test("both rows start at None, and opening doesn't start the helper; with a list
   assert.deepEqual((await s.answers.reminders(SETTINGS)).lists, null);
   assert.deepEqual(s.ops(), []);
 
-  // A list picked (say, earlier): his lists fill the menus, still without asking.
+  // A list picked (say, earlier): your lists fill the menus, still without asking.
   writeChosenLists(s.data, { personal: { id: "list-1", name: "Errands" }, shared: null });
   const shown = await s.answers.reminders(SETTINGS);
   assert.deepEqual(shown.lists?.map((l) => l.name), ["Errands", "Family"]);
@@ -188,7 +188,7 @@ test("a helper that fails says so in one line, never throws, and keeps the file 
     assert.equal((await s.answers.reminders(SETTINGS)).message, NOT_REACHED);
     assert.equal(s.bytes(), kept);
   }
-  // A file that can't be written: the choice isn't lost, and he is told.
+  // A file that can't be written: the choice isn't lost, and you are told.
   s.reminders.mode("answers");
   const blocked = scratchFolder(t);
   const answers = reminderAnswers(() => true, () => join(blocked, "not-there"), () => openBridge(s.data, s.reminders.env));

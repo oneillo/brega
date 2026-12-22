@@ -380,54 +380,47 @@ test("a hand-off is due at its time, once open and handed to an agent, and count
   assert.equal(store.getTask(window, task.id).handoffTries, 2);
   assert.deepEqual(store.handoffsDue(cli), []);
 
-  // Handed back, it keeps its count. Only you handing it off again starts it from 0.
+  // Handed back, it keeps its count until it is handed off again, which starts it from 0.
   const back = store.handBack(app("failed twice"), task.id, "It failed twice.");
   assert.deepEqual([back.who, back.handoffAt, back.handoffTries, back.status], [null, null, 2, "open"]);
   assert.equal(store.handOff(window, task.id, "trainer").handoffTries, 0);
   assert.deepEqual(store.handoffsDue(cli).map((x) => x.who), ["trainer"]);
 });
 
-test("an agent can't reset the tries: handing back and off again keeps counting, and after two it stops being due", (t) => {
+test("the tries start again only from someone watching: a session nobody watched can't hand off at all, so it can't reset them", (t) => {
   const { store } = scratchStore(t);
   const task = store.addTask(window, { title: "Draft" });
   store.handOff(window, task.id, "writer");
-  const agentSession = store.startSession(window, task.id, "writer").session;
-  const agent = asSession(agentSession);
-  // A Start from the window is not a hand-off: no try counted (S-1).
-  assert.equal(store.getTask(window, task.id).handoffTries, 0);
 
-  // The session hands it back, then hands it off to itself again: due, with its count as it was.
-  store.handBack(agent, task.id, "Trying a trick.");
-  assert.equal(store.handOff(agent, task.id, "writer").handoffTries, 0);
-  assert.deepEqual(store.handoffsDue(cli).map((x) => x.ref), [task.ref]);
-  store.endSession(agent, agentSession.id);
-  const first = store.startSession(app("hand-off"), task.id, "writer", { handoff: true }).session;
-  assert.equal(store.getTask(window, task.id).handoffTries, 1);
+  // Its hand-off runs twice and each run ends unfinished: it is back with the person, and no longer due.
+  for (let i = 0; i < 2; i++) {
+    const run = store.startSession(app("hand-off"), task.id, "writer", { handoff: true }).session;
+    const agent = asSession(run);
+    assert.equal(run.attended, false, "a hand-off runs with nobody watching");
+    // It can't hand the task on, not even to itself: refused, and the count stays.
+    const before = store.getTask(window, task.id).handoffTries;
+    assert.throws(() => store.handOff(agent, task.id, "writer"), (e: unknown) => e instanceof StoreError && e.code === "not_allowed");
+    assert.equal(store.getTask(window, task.id).handoffTries, before);
+    store.endSession(app("its Rex pane is gone"), run.id);
+  }
+  assert.deepEqual([store.getTask(window, task.id).handoffTries, store.handoffsDue(cli)], [2, []]);
 
-  // Handed back and off again, the try is kept: one, and due.
-  store.handBack(agent, task.id, "Trying again.");
-  store.endSession(window, first.id);
-  assert.equal(store.handOff(agent, task.id, "writer").handoffTries, 1);
-  assert.deepEqual(store.handoffsDue(cli).map((x) => x.ref), [task.ref]);
-  const next = store.startSession(app("hand-off"), task.id, "writer", { handoff: true }).session;
-  assert.equal(store.getTask(window, task.id).handoffTries, 2);
-
-  // Again: the count stays at two, so it is never due.
-  store.handBack(agent, task.id, "Once more.");
-  store.endSession(window, next.id);
-  assert.equal(store.handOff(agent, task.id, "writer").handoffTries, 2);
-  assert.deepEqual(store.handoffsDue(cli), []);
-  // You hand it off again, at the command line or from a session you started yourself: a fresh start.
-  for (const you of [cli, ownSession]) {
+  // Handed off again by you, by a session you opened yourself, or by one you started and watch: a fresh start each time.
+  for (const you of ["watched", cli, ownSession] as const) {
+    if (you === "watched") {
+      const watched = store.startSession(window, task.id, "writer").session;
+      assert.equal(store.getTask(window, task.id).handoffTries, 2, "a Start from the window is not a hand-off: no try counted (S-1)");
+      assert.equal(store.handOff(asSession(watched), task.id, "writer").handoffTries, 0);
+      store.endSession(app("its Rex pane is gone"), watched.id);
+    } else {
+      assert.equal(store.handOff(you, task.id, "writer").handoffTries, 0);
+    }
+    assert.deepEqual(store.handoffsDue(cli).map((x) => x.ref), [task.ref]);
     while (store.getTask(window, task.id).handoffTries < 2) {
-      store.handOff(agent, task.id, "writer");
       const s = store.startSession(app("hand-off"), task.id, "writer", { handoff: true }).session;
-      store.handBack(agent, task.id, "Still no.");
-      store.endSession(window, s.id);
+      store.endSession(app("its Rex pane is gone"), s.id);
     }
     assert.deepEqual(store.handoffsDue(cli), []);
-    assert.equal(store.handOff(you, task.id, "writer").handoffTries, 0);
-    assert.deepEqual(store.handoffsDue(cli).map((x) => x.ref), [task.ref]);
   }
 });
 

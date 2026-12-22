@@ -35,7 +35,7 @@ function colourOf(line: TrailEntry): string | null {
 }
 
 /**
- * The old notes folds he opened, by the line they are on. One stays open while
+ * The old notes folds you opened, by the line they are on. One stays open while
  * the same task's trail is drawn again (an agent adds a line); another task
  * starts with every fold closed.
  */

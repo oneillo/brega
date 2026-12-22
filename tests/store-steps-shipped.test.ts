@@ -21,7 +21,7 @@ const SHIPPED: readonly string[] = [
   "3ba30d8f4ddc33db16a9eb2a74e7db7cab8355fc96683cb38cccac2bfcd40534", // 9
   "182eff901adefca63511d5ac76075e63bc6534a64180e84e70a10372dd758f3e", // 10
   "01a8a0cb755b14fb15e62b81734ee19a288958f680c819d92ec850f6b2f7c996", // 11: decisions (Batch 36)
-  "e4e52d95f10e7f6e39d5a6ce78995909f9ed4a9c47ccd1a70db45048e9d59480", // 12: his answer through a session (Batch 37)
+  "e4e52d95f10e7f6e39d5a6ce78995909f9ed4a9c47ccd1a70db45048e9d59480", // 12: the person's answer through a session (Batch 37)
 ];
 
 const fingerprint = (step: string) => createHash("sha256").update(step).digest("hex");

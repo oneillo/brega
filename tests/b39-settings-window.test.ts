@@ -27,7 +27,7 @@ async function openSettings(app: ElectronApplication): Promise<Page> {
   return page;
 }
 
-/** The lines, as he sees them: null for one that is hidden. */
+/** The lines, as you see them: null for one that is hidden. */
 const lines = (page: Page) =>
   page.evaluate(() => {
     const shown = (id: string) => {
@@ -55,7 +55,7 @@ test("Settings names a work folder chosen and since gone, and says hand-offs wai
       mkdirSync(standIn.agents, { recursive: true });
       writeFileSync(join(standIn.agents, `${OWN_LABEL}.plist`), ownPlist(installed.command));
       markHandoffsRan(data, ranMark({ [OWN_RUN_ENV]: "1" }), "usage-unread");
-      // He chose ~/Projects, then renamed it.
+      // You chose ~/Projects, then renamed it.
       writeFileSync(join(data, WORK_FOLDER_FILE), "~/Projects\n");
     },
   });
@@ -64,7 +64,8 @@ test("Settings names a work folder chosen and since gone, and says hand-offs wai
     folder: WORK_FOLDER_WORDS.home,
     note: WORK_FOLDER_WORDS.homeNote,
     lost: "Your work folder, ~/Projects, isn't there any more. Sessions you start work in your home folder until you choose one.",
-    who: SCHEDULER_WORDS.notes.own,
+    // Hand-offs wait for a folder, so the switch's line doesn't say they start (B40-5).
+    who: SCHEDULER_WORDS.ownNoFolder,
     held: "At the last check, Claude Code's usage couldn't be read, so hand-offs wait. Is it signed in with your plan?",
   });
   // VoiceOver hears both with the control they are about.

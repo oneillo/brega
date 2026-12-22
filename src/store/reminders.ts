@@ -7,18 +7,18 @@
 // - Only an agent's session, through the connector, adds, reads, changes or
 //   withdraws a reminder. Who it is comes from the Actor, worked out from how
 //   the session started (actor.ts), and "the same session" from that too: a
-//   started session by its record (S-<id>), a session he started himself by
-//   the key its connector made when it started (P-<key>), which is never an
-//   argument. A key that isn't one is refused.
+//   started session by its record (S-<id>), a session the person started
+//   themselves by the key its connector made when it started (P-<key>), which
+//   is never an argument. A key that isn't one is refused.
 // - From a session someone watched, a reminder goes straight in, and a short
 //   record (its ID, the session, the list, the time; no title, no note) lets
 //   that session alone change or delete it for 15 minutes. From a run nobody
-//   watched, it waits for his OK (waiting_reminders), and the session may
-//   change or withdraw it inside the same 15 minutes, never once he has
-//   approved it or while it is being sent.
-// - Anything else (another session's reminder, his, his family's, one past
-//   its 15 minutes, an ID that names nothing) gets the same words, so an
-//   agent can't learn what exists.
+//   watched, it waits for the person's OK (waiting_reminders), and the session
+//   may change or withdraw it inside the same 15 minutes, never once the person
+//   has approved it or while it is being sent.
+// - Anything else (another session's reminder, the person's, their family's,
+//   one past its 15 minutes, an ID that names nothing) gets the same words, so
+//   an agent can't learn what exists.
 // - At most LIMITS.remindersPerSession a session, counted with no words. A
 //   started session's add, change and withdrawal each write one trail line
 //   on its task (no words of the reminder), so for a run nobody watched they
@@ -79,7 +79,7 @@ const TOO_MANY = `A session adds at most ${input.LIMITS.remindersPerSession} rem
 
 // Who.
 
-/** A key for a session he started himself: made once by each connector process, kept in its memory. */
+/** A key for a session the person started themselves: made once by each connector process, kept in its memory. */
 export const newOwnSessionKey = (): ReminderSessionKey => `P-${randomBytes(16).toString("hex")}`;
 
 const OWN_KEY = /^P-[0-9a-f]{32}$/;
@@ -92,8 +92,8 @@ function agentOnly(actor: Actor): void {
 
 /**
  * "The same session", worked out, never taken from the agent: a started
- * session by its record, whatever key is passed; a session he started
- * himself by its connector's key.
+ * session by its record, whatever key is passed; a session the person started
+ * themselves by its connector's key.
  */
 export function sessionKeyOf(actor: Actor, key: ReminderSessionKey | null): ReminderSessionKey {
   agentOnly(actor);
@@ -297,7 +297,7 @@ const plainlyNothing = (e: unknown) => e instanceof RemindersError && e.code !==
 
 /**
  * Add a reminder to the role's list. From a session someone watched it goes
- * straight in; from a run nobody watched it waits for his OK.
+ * straight in; from a run nobody watched it waits for the person's OK.
  */
 export async function addReminder(
   store: Store,
@@ -402,8 +402,8 @@ function reminderIdText(id: unknown): string {
 
 /**
  * Change a reminder this session added, within 15 minutes of adding it: its
- * title, note, day or time, never its list. A waiting one ("R-n") until he
- * approves it.
+ * title, note, day or time, never its list. A waiting one ("R-n") until the
+ * person approves it.
  */
 export async function changeReminder(
   store: Store,
@@ -461,7 +461,7 @@ export async function changeReminder(
 
 /**
  * Withdraw a reminder this session added, within 15 minutes of adding it:
- * deleted from Reminders, or a waiting one ("R-n") taken back before he
+ * deleted from Reminders, or a waiting one ("R-n") taken back before the person
  * approves it. Reminders has no way to bring a deleted one back.
  */
 export async function deleteReminder(store: Store, bridge: RemindersBridge, actor: Actor, key: ReminderSessionKey | null, id: string): Promise<void> {
